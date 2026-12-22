@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Medium | Configuration | Open | `app/config.py:94-107` |
+| Medium | Configuration | Open | `app/config.py:108-121` |
 
 ## Problem
 

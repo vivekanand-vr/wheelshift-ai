@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Low | Lead scoring | Open | `app/services/lead_scoring.py:260-264` |
+| Low | Lead scoring | Open | `app/services/lead_scoring.py:269-273` |
 
 ## Problem
 

@@ -6,7 +6,7 @@
 
 ## Problem
 
-All handlers are `async def` but call synchronous SQLAlchemy, Redis and scikit-learn code. That runs on the event loop, so one worker handles one request at a time, and `/health` waits too. With the backend's 3-second timeout, a few concurrent cold requests are enough for users to see empty recommendations.
+All handlers except those for inventory health are `async def` but call synchronous SQLAlchemy, Redis and scikit-learn code. That runs on the event loop, so one worker handles one request at a time, and `/health` waits too. With the backend's 3-second timeout, a few concurrent cold requests are enough for users to see empty recommendations.
 
 ## Reproduced
 

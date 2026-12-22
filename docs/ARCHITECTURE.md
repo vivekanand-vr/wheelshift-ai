@@ -8,7 +8,7 @@ The service is a stateless FastAPI application. It owns no data: MySQL belongs t
 |---|---|---|
 | HTTP | `app/main.py`, `app/api/v1/` | Routes, validation, cache lookup, response format |
 | Security | `app/security.py` | Compares `X-API-Key` with `API_KEY` in constant time |
-| Engines | `app/services/` | Similarity and lead scoring logic |
+| Engines | `app/services/` | Similarity, lead scoring and inventory health logic |
 | Data access | `app/models/`, `app/utils/db.py` | Read-only models; connection pool of 5, plus 5 overflow |
 | Cache | `app/utils/cache.py` | JSON values in Redis with a time limit per type |
 | Support | `app/config.py`, `app/utils/logger.py` | Settings and JSON logs to standard output |
@@ -24,11 +24,11 @@ The service is a stateless FastAPI application. It owns no data: MySQL belongs t
 
 ## Data model
 
-The service reads seven tables of `wheelshift_db`. The backend's Flyway migrations own the schema, so **a renamed column there breaks the models here**.
+The service reads eight tables of `wheelshift_db`. The backend's Flyway migrations own the schema, so **a renamed column there breaks the models here**.
 
 ![Tables the AI service reads](images/data-model.png)
 
-The models map more columns than the engines use; the diagram shows only the ones that matter. The `Sale` model exists but is not used.
+The models map more columns than the engines use; the diagram shows only the ones that matter.
 
 ## Caching
 
@@ -36,17 +36,21 @@ The models map more columns than the engines use; the diagram shows only the one
 
 | Key | Lifetime | Setting |
 |---|---|---|
-| `similarity:{type}:{id}:v1` | 30 min | `CACHE_TTL_ONDEMAND` |
-| `similarity:collaborative:{type}:{id}:v1` | 24 h | `CACHE_TTL_PRECOMPUTED` |
-| `similarity:precomputed:{type}:{id}:v1` | 24 h | `CACHE_TTL_PRECOMPUTED` |
-| `features:{type}:{id}:v1` | 1 h | `FEATURE_VECTOR_CACHE_TTL` |
-| `lead_score:inquiry:{id}:v1` | 15 min | `CACHE_TTL_LEAD_SCORE` |
+| `similarity:hybrid:{type}:{id}:v2` | 30 min | `CACHE_TTL_ONDEMAND` |
+| `similarity:{type}:{id}:v2` (content) | 30 min | `CACHE_TTL_ONDEMAND` |
+| `similarity:collaborative:{type}:{id}:v2` | 24 h | `CACHE_TTL_PRECOMPUTED` |
+| `similarity:precomputed:{type}:{id}:v2` | 24 h | `CACHE_TTL_PRECOMPUTED` |
+| `features:{type}:{id}:v2` | 1 h | `FEATURE_VECTOR_CACHE_TTL` |
+| `lead_score:inquiry:{id}:v2` | 15 min | `CACHE_TTL_LEAD_SCORE` |
 
 Entries expire only by time; nothing removes them when data changes. Things to know:
 
-- The hybrid endpoint writes a cache entry but never reads it, and no job fills the precomputed key ([003](../issues/003-hybrid-results-never-served-from-cache.md)).
-- `limit` is not part of the key ([004](../issues/004-limit-missing-from-cache-key.md)).
-- A sold vehicle can stay in cached lists until they expire ([019](../issues/019-cache-invalidation-gaps.md)).
+- Similarity entries always hold up to 50 suggestions, and each response is cut to its `limit`.
+- On every hit, one query removes suggestions that were sold or deleted since. Other changes, such as a new price, show only after the entry expires ([019](../issues/019-cache-invalidation-gaps.md)).
+- Empty similarity results are not cached.
+- The hybrid endpoint reads the precomputed key first, but no job fills it yet ([025](../issues/025-dead-code-and-missing-tests.md)).
+- Inventory health is not cached.
+- Increase `CACHE_VERSION` or `LEAD_SCORE_VERSION` in `app/utils/cache.py` when the stored format or the scoring rules change. Old entries are then ignored.
 
 To clear this service's cache by hand (DB 1 is used only by this service):
 

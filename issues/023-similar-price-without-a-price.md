@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Low | Similarity engine | Open | `app/services/content_similarity.py:213-221` |
+| Low | Similarity engine | Open | `app/services/content_similarity.py:218-226` |
 
 ## Problem
 

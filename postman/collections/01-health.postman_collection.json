@@ -169,7 +169,7 @@
             "exec": [
               "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
               "const json = pm.response.json();",
-              "pm.test('Documents the five API routes', function () { pm.expect(json.paths).to.include.keys('/api/ai/vehicles/similar', '/api/ai/vehicles/similar/content', '/api/ai/vehicles/similar/collaborative', '/api/ai/leads/score', '/api/ai/leads/score/batch'); });"
+              "pm.test('Documents the API routes', function () { pm.expect(json.paths).to.include.keys('/api/ai/vehicles/similar', '/api/ai/vehicles/similar/content', '/api/ai/vehicles/similar/collaborative', '/api/ai/leads/score', '/api/ai/leads/score/batch', '/api/ai/inventory/health', '/api/ai/inventory/health/{vehicleId}'); });"
             ]
           }
         }

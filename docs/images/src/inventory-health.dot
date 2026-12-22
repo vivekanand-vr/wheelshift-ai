@@ -1,0 +1,13 @@
+digraph "inventory-health" {
+  graph [label="Inventory health — three signals, 100 points", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, bgcolor=white, compound=true, rankdir=LR, ranksep=0.8, nodesep=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  subgraph cluster_s { label="Source data"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#e2e8f0", width=3.4];
+    d3 [label="selling_price vs median of same model, ± 2 years\nsales of last 365 days, else other listings"]; d2 [label="inquiries.created_at  (30 days)\nstatus = RESERVED"]; d1 [label="purchase_date, else created_at"]; }
+  subgraph cluster_p { label="Signal and maximum points"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#dbeafe", width=2.4];
+    p3 [label="Price — 20"]; p2 [label="Demand — 30"]; p1 [label="Age — 50"]; }
+  sum [label="Sum\n0–100", fillcolor="#dcfce7"];
+  h [label="HEALTHY    ≥ 60", fillcolor="#dcfce7", color="#15803d", width=2]; r [label="AT_RISK    35–59", fillcolor="#ffedd5", color="#c2410c", width=2]; s [label="STALE    < 35", fillcolor="#fee2e2", color="#b91c1c", width=2];
+  act [label="Urgency and\nsuggested action", shape=note, fillcolor="#fef3c7"];
+  d3->p3->sum; d2->p2->sum; d1->p1->sum; sum->s; sum->r; sum->h; s->act; r->act; h->act;
+}

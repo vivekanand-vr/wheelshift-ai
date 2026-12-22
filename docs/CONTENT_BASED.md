@@ -45,5 +45,4 @@ All conditions that apply are joined with commas:
 ## Limitations
 
 - Brand does not influence the score, year and price barely do, and some body types are unknown ([007](../issues/007-content-similarity-does-not-rank-well.md)).
-- Missing body or fuel types can cause a 500 ([001](../issues/001-null-body-type-crashes-similarity.md)), as can near-identical vehicles ([002](../issues/002-score-above-one-returns-500.md)).
 - Reserved or otherwise unavailable vehicles are suggested ([013](../issues/013-unavailable-vehicles-recommended.md)).

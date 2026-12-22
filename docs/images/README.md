@@ -17,6 +17,7 @@ Each PNG is rendered from the Graphviz source with the same name in [`src/`](src
 | `collaborative-example.png` | Worked scoring example | COLLABORATIVE_FILTERING |
 | `lead-scoring-model.png` | Six signals and labels | LEAD_SCORING |
 | `lead-scoring-flow.png` | Single and batch requests | LEAD_SCORING |
+| `inventory-health.png` | Signals, labels and data for inventory health | INVENTORY_HEALTH |
 
 ## Regenerating
 

@@ -127,7 +127,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": false,\n  \"scoredAt\": \"2026-12-22T04:35:22.630890Z\"\n}"
+              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": false,\n  \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n}"
             }
           ]
         },
@@ -221,7 +221,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": true,\n  \"scoredAt\": \"2026-12-22T04:35:22.630890Z\"\n}"
+              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": true,\n  \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n}"
             }
           ]
         },
@@ -612,7 +612,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T04:35:22.630890Z\"\n    },\n    {\n      \"inquiryId\": 2,\n      \"clientId\": 1,\n      \"score\": 60,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 18,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 0,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T04:35:32.814788Z\"\n    },\n    {\n      \"inquiryId\": 3,\n      \"clientId\": 1,\n      \"score\": 62,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 15,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 5,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T04:35:32.815345Z\"\n    }\n  ],\n  \"totalScored\": 3,\n  \"failedIds\": []\n}"
+              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n    },\n    {\n      \"inquiryId\": 2,\n      \"clientId\": 1,\n      \"score\": 60,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 18,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 0,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T05:02:30.569156Z\"\n    },\n    {\n      \"inquiryId\": 3,\n      \"clientId\": 1,\n      \"score\": 62,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 15,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 5,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T05:02:30.569738Z\"\n    }\n  ],\n  \"totalScored\": 3,\n  \"failedIds\": []\n}"
             }
           ]
         },
@@ -717,7 +717,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T04:35:22.630890Z\"\n    }\n  ],\n  \"totalScored\": 1,\n  \"failedIds\": [\n    999999999\n  ]\n}"
+              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n    }\n  ],\n  \"totalScored\": 1,\n  \"failedIds\": [\n    999999999\n  ]\n}"
             }
           ]
         },

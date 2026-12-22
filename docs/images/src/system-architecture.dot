@@ -11,10 +11,12 @@ digraph "system-architecture" {
     auth [label="API-key guard\nverify_api_key  (X-API-Key)", fillcolor="#dbeafe"];
     rs   [label="Similarity router\nGET /api/ai/vehicles/similar\n…/content  ·  …/collaborative", fillcolor="#dbeafe"];
     rl   [label="Lead scoring router\nPOST /api/ai/leads/score\nPOST /api/ai/leads/score/batch", fillcolor="#dbeafe"];
+    ri   [label="Inventory health router\nGET /api/ai/inventory/health\nGET …/health/{vehicleId}", fillcolor="#dbeafe"];
     hy   [label="HybridRanker\n0.6 content + 0.4 collaborative", fillcolor="#dcfce7"];
     co   [label="ContentSimilarityService\nweighted vector · cosine", fillcolor="#dcfce7"];
     cf   [label="CollaborativeSimilarityService\nco-inquiry · Jaccard-like", fillcolor="#dcfce7"];
     ls   [label="LeadScoringService\nsix signals · 0–100", fillcolor="#dcfce7"];
+    ih   [label="InventoryHealthService\nage · demand · price", fillcolor="#dcfce7"];
     fe   [label="FeatureEngineer\nextract · normalise", fillcolor="#dcfce7"];
     orm  [label="SQLAlchemy models\n(read-only)", fillcolor="#fef3c7"];
     cs   [label="CacheService\nJSON · per-type TTL", fillcolor="#fef3c7"];
@@ -25,12 +27,12 @@ digraph "system-architecture" {
   ui -> be [label="  HTTPS JSON + JWT"];
   be -> auth [label="  HTTP + X-API-Key"];
   be -> pub [style=invis];
-  auth -> rs; auth -> rl;
+  auth -> rs; auth -> rl; auth -> ri;
   rs -> hy; rs -> co; rs -> cf;
   hy -> co; hy -> cf;
   co -> fe;
-  rl -> ls;
-  fe -> orm; cf -> orm; ls -> orm;
+  rl -> ls; ri -> ih;
+  fe -> orm; cf -> orm; ls -> orm; ih -> orm;
   fe -> cs;
   rs -> cs [style=dashed, color="#2563eb"];
   rl -> cs [style=dashed, color="#2563eb"];

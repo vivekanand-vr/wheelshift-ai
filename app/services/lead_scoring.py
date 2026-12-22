@@ -1,5 +1,6 @@
 """Lead scoring service — ranks inquiries by conversion likelihood"""
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
@@ -16,17 +17,23 @@ settings = get_settings()
 
 # ── Lookup tables ────────────────────────────────────────────────────────────
 
+# inquiry_type is free text in the backend, so every spelling in use is listed here.
 _INQUIRY_TYPE_POINTS: Dict[str, int] = {
     "TEST_DRIVE": 20,
+    "TEST_DRIVE_REQUEST": 20,
     "PURCHASE_INQUIRY": 18,
+    "PURCHASE": 18,
     "PRICE_NEGOTIATION": 18,
     "FINANCING": 15,
+    "FINANCING_INQUIRY": 15,
     "VISIT": 12,
     "GENERAL_INFO": 5,
+    "GENERAL": 5,
+    "VEHICLE_INFO": 5,
 }
 
 _RESERVATION_STATUS_POINTS: Dict[str, int] = {
-    "ACTIVE": 15,
+    "FULFILLED": 15,  # became a sale
     "CONFIRMED": 15,
     "PENDING": 10,
     "EXPIRED": 6,
@@ -189,11 +196,13 @@ class LeadScoringService:
     def _signal_inquiry_type(self, inquiry: Inquiry) -> int:
         """
         Signal 2 — Inquiry type intent (max 20 pts).
-        Maps inquiry_type string to a fixed point value.
+        Maps inquiry_type to a fixed point value, ignoring case and separators
+        ("Test Drive" and "test-drive" both match TEST_DRIVE).
         """
-        return _INQUIRY_TYPE_POINTS.get(
-            (inquiry.inquiry_type or "").upper(), 3
-        )
+        key = re.sub(r"[^A-Z0-9]+", "_", (inquiry.inquiry_type or "").upper()).strip("_")
+        if key and key not in _INQUIRY_TYPE_POINTS:
+            logger.info(f"Unknown inquiry type {key!r} for inquiry {inquiry.id}")
+        return _INQUIRY_TYPE_POINTS.get(key, 3)
 
     def _signal_reservation(self, client_id: int) -> int:
         """

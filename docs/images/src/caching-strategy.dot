@@ -4,13 +4,14 @@ digraph "caching-strategy" {
   edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
   hy [label="GET …/similar", fillcolor="#dbeafe"]; ct [label="GET …/similar/content", fillcolor="#dbeafe"]; cb [label="GET …/similar/collaborative", fillcolor="#dbeafe"]; fe [label="FeatureEngineer", fillcolor="#dcfce7"]; ls [label="POST /leads/score\nPOST /leads/score/batch", fillcolor="#dbeafe"];
   subgraph cluster_r { label="Redis DB 1"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#fff5f5"; node [fillcolor="#fee2e2", width=3.9];
-    k0 [label="similarity:precomputed:{type}:{id}:v1\n24 h · nothing writes it yet", style="rounded,filled,dashed"];
-    k1 [label="similarity:{type}:{id}:v1\n30 min · CACHE_TTL_ONDEMAND"];
-    k2 [label="similarity:collaborative:{type}:{id}:v1\n24 h · CACHE_TTL_PRECOMPUTED"];
-    k3 [label="features:{type}:{id}:v1\n1 h · FEATURE_VECTOR_CACHE_TTL"];
-    k4 [label="lead_score:inquiry:{id}:v1\n15 min · CACHE_TTL_LEAD_SCORE"]; }
-  hy -> k0 [label="read", style=dashed]; hy -> k1 [label="write only", color="#c2410c", fontcolor="#c2410c"];
-  ct -> k1 [label="read (method = content) / write", dir=both]; cb -> k2 [label="read / write", dir=both];
+    k0 [label="similarity:precomputed:{type}:{id}:v2\n24 h · nothing writes it yet", style="rounded,filled,dashed"];
+    kh [label="similarity:hybrid:{type}:{id}:v2\n30 min · CACHE_TTL_ONDEMAND"];
+    k1 [label="similarity:{type}:{id}:v2\n30 min · CACHE_TTL_ONDEMAND"];
+    k2 [label="similarity:collaborative:{type}:{id}:v2\n24 h · CACHE_TTL_PRECOMPUTED"];
+    k3 [label="features:{type}:{id}:v2\n1 h · FEATURE_VECTOR_CACHE_TTL"];
+    k4 [label="lead_score:inquiry:{id}:v2\n15 min · CACHE_TTL_LEAD_SCORE"]; }
+  hy -> k0 [label="read first", style=dashed]; hy -> kh [label="read / write", dir=both];
+  ct -> k1 [label="read / write", dir=both]; cb -> k2 [label="read / write", dir=both];
   cb -> k1 [label="on fallback", style=dashed, dir=both];
   fe -> k3 [label="read / write", dir=both]; ls -> k4 [label="read / write", dir=both];
 }

@@ -20,27 +20,27 @@ Rates how likely an inquiry is to become a sale, so that sales staff can start w
 |---|---|---|---|---|
 | Points | 0 | 15 | 22 | 30 |
 
-**2 · Inquiry type (max 20).** How close the request is to buying. Case does not matter, but the text must match exactly.
+**2 · Inquiry type (max 20).** How close the request is to buying. Case, spaces and hyphens do not matter: `Test Drive` equals `TEST_DRIVE`.
 
 | Type | Points |
 |---|---|
-| `TEST_DRIVE` | 20 |
-| `PURCHASE_INQUIRY`, `PRICE_NEGOTIATION` | 18 |
-| `FINANCING` | 15 |
+| `TEST_DRIVE`, `TEST_DRIVE_REQUEST` | 20 |
+| `PURCHASE_INQUIRY`, `PURCHASE`, `PRICE_NEGOTIATION` | 18 |
+| `FINANCING`, `FINANCING_INQUIRY` | 15 |
 | `VISIT` | 12 |
-| `GENERAL_INFO` | 5 |
+| `GENERAL_INFO`, `GENERAL`, `VEHICLE_INFO` | 5 |
 | Anything else, or empty | 3 |
 
-The backend stores this field as free text, and many values in use are not in this list ([005](../issues/005-inquiry-type-vocabulary-mismatch.md)).
+The backend stores this field as free text. Unknown values are written to the log, so new ones can be added to `_INQUIRY_TYPE_POINTS`.
 
 **3 · Reservation status (max 15).** The best status among *all* reservations the client ever made, for any vehicle.
 
 | Status | Points |
 |---|---|
-| `CONFIRMED` (also `ACTIVE`, which the backend does not use) | 15 |
+| `CONFIRMED`, `FULFILLED` (became a sale) | 15 |
 | `PENDING` | 10 |
 | `EXPIRED`, `CANCELLED` | 6 |
-| No reservation, or `FULFILLED` ([006](../issues/006-fulfilled-reservations-score-zero.md)) | 0 |
+| No reservation | 0 |
 
 **4 · Inquiry frequency (max 15).** The client's inquiries in the last 90 days (`LS_FREQUENCY_WINDOW_DAYS`).
 

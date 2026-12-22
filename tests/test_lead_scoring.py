@@ -131,6 +131,20 @@ def test_signal_inquiry_type_case_insensitive():
     assert svc._signal_inquiry_type(_make_inquiry(inquiry_type="test_drive")) == 20
 
 
+@pytest.mark.parametrize("inquiry_type, points", [
+    ("TEST_DRIVE_REQUEST", 20),
+    ("PURCHASE", 18),
+    ("FINANCING_INQUIRY", 15),
+    ("VEHICLE_INFO", 5),
+    ("GENERAL", 5),
+    ("Test Drive", 20),
+    (" test-drive ", 20),
+])
+def test_signal_inquiry_type_backend_spellings(inquiry_type, points):
+    svc = _make_service()
+    assert svc._signal_inquiry_type(_make_inquiry(inquiry_type=inquiry_type)) == points
+
+
 # ── Signal 3: Reservation status ─────────────────────────────────────────────
 
 
@@ -148,8 +162,8 @@ def test_signal_reservation_confirmed():
     assert svc._signal_reservation(client_id=1) == 15
 
 
-def test_signal_reservation_active():
-    db = _db_with_reservations(["ACTIVE"])
+def test_signal_reservation_fulfilled():
+    db = _db_with_reservations(["FULFILLED"])
     svc = _make_service(db)
     assert svc._signal_reservation(client_id=1) == 15
 

@@ -1,0 +1,27 @@
+digraph "request-lifecycle" {
+  graph [label="Life of a protected request", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  req  [label="Request to /api/ai/**", shape=oval, fillcolor="#e0e7ff"];
+  key  [label="X-API-Key present?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  match[label="Key matches API_KEY?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  val  [label="Parameters / body valid?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  cache[label="Usable cache entry?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  comp [label="Compute\nMySQL reads → engine → result", fillcolor="#dcfce7"];
+  store[label="Write result to Redis\n(failure is logged, not raised)", fillcolor="#dcfce7"];
+  ok   [label="200  cached = false", shape=note, fillcolor="#dcfce7"];
+  hit  [label="200  cached = true", shape=note, fillcolor="#dcfce7"];
+  e401 [label="401  Missing API key", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  e403 [label="403  Invalid API key", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  e422 [label="422  Validation error  (detail[])", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  e404 [label="404  Inquiry not found\n(single lead score only)", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  e500 [label="500  Database or engine error", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  req -> key;
+  key -> match [label="  yes"];   key -> e401 [label="  no"];
+  match -> val [label="  yes"];   match -> e403 [label="  no"];
+  val -> cache [label="  yes"];   val -> e422 [label="  no"];
+  cache -> comp [label="  no, or Redis down"];  cache -> hit [label="  yes"];
+  comp -> store -> ok;
+  comp -> e404 [style=dashed]; comp -> e500 [style=dashed];
+  {rank=same; key; e401} {rank=same; match; e403} {rank=same; val; e422} {rank=same; cache; hit} {rank=same; store; e404; e500}
+}

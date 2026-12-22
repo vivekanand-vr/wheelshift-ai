@@ -1,0 +1,21 @@
+digraph "hybrid-ranking" {
+  graph [label="Hybrid ranking", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  req [label="GET /api/ai/vehicles/similar\nlimit = K", shape=oval, fillcolor="#e0e7ff"];
+  pre [label="Precomputed key in Redis?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  hit [label="200  cached = true\n(no job writes this key yet)", shape=note, fillcolor="#fff7ed", color="#c2410c"];
+  c   [label="Content engine\ntop 2 K", fillcolor="#dbeafe"];
+  k   [label="Collaborative engine\ntop 2 K", fillcolor="#dbeafe"];
+  m   [label="Which engines returned results?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  both[label="Union of vehicle ids\nscore = 0.6 × content + 0.4 × collaborative\n(a missing score counts as 0)", fillcolor="#dcfce7"];
+  oc  [label="Content scores\nunchanged", fillcolor="#dcfce7"];
+  ok  [label="Collaborative scores\nunchanged", fillcolor="#dcfce7"];
+  no  [label="Empty list\nmethod = hybrid", shape=note, fillcolor="#fff7ed", color="#c2410c"];
+  top [label="Sort · keep top K · write similarity:{type}:{id}:v1  (30 min)", fillcolor="#dcfce7"];
+  out [label="200  method = hybrid | content | collaborative", shape=note, fillcolor="#dcfce7"];
+  req -> pre; pre -> hit [label="  yes"]; pre -> c [label="  no"]; pre -> k [label="  no"];
+  c -> m; k -> m;
+  m -> both [label="  both"]; m -> oc [label="  content only"]; m -> ok [label="  collaborative only"]; m -> no [label="  neither"];
+  both -> top; oc -> top; ok -> top; top -> out;
+}

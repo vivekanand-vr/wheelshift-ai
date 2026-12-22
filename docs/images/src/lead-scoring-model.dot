@@ -1,0 +1,12 @@
+digraph "lead-scoring-model" {
+  graph [label="Lead scoring — six signals, 100 points", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true, rankdir=LR, ranksep=0.8, nodesep=0.22];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  subgraph cluster_s { label="Source data"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#e2e8f0", width=2.9];
+    d6 [label="selling_price of the vehicle"]; d5 [label="inquiries.status · response_date"]; d4 [label="inquiries.created_at  (90 days)"]; d3 [label="reservations.status"]; d2 [label="inquiries.inquiry_type"]; d1 [label="clients.total_purchases"]; }
+  subgraph cluster_p { label="Signal and maximum points"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#dbeafe", width=3.2];
+    p6 [label="Vehicle price band — 10"]; p5 [label="Response engagement — 10"]; p4 [label="Inquiry frequency — 15"]; p3 [label="Reservation status — 15"]; p2 [label="Inquiry type intent — 20"]; p1 [label="Purchase history — 30"]; }
+  sum [label="Sum\nclamped to 0–100", fillcolor="#dcfce7"];
+  hot [label="Hot    ≥ 70", fillcolor="#fee2e2", color="#b91c1c", width=1.5]; warm [label="Warm    40–69", fillcolor="#ffedd5", color="#c2410c", width=1.5]; cold [label="Cold    < 40", fillcolor="#dbeafe", color="#1d4ed8", width=1.5];
+  d6->p6->sum; d5->p5->sum; d4->p4->sum; d3->p3->sum; d2->p2->sum; d1->p1->sum; sum->hot; sum->warm; sum->cold;
+}

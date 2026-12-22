@@ -1,0 +1,21 @@
+digraph "lead-scoring-flow" {
+  graph [label="Lead scoring — single and batch requests", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  s  [label="POST /api/ai/leads/score\n{ inquiryId }", shape=oval, fillcolor="#e0e7ff"];
+  b  [label="POST /api/ai/leads/score/batch\n{ inquiryIds: 1–50 }", shape=oval, fillcolor="#e0e7ff"];
+  sc [label="Cached?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+  bc [label="Split into cache hits and misses", fillcolor="#fef3c7"];
+  sl [label="Load inquiry and client", fillcolor="#dbeafe"];
+  bl [label="Bulk-load inquiries and clients\nfor all misses", fillcolor="#dbeafe"];
+  cmp[label="Compute six signals per inquiry\nsum → Hot / Warm / Cold", fillcolor="#dcfce7"];
+  st [label="Cache each score\nlead_score:inquiry:{id}:v1 · 15 min", fillcolor="#dcfce7"];
+  so [label="200  one score with breakdown", shape=note, fillcolor="#dcfce7"];
+  bo [label="200  results = hits, then fresh scores\ntotalScored · failedIds", shape=note, fillcolor="#dcfce7"];
+  nf [label="404  Inquiry not found", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  s -> sc; sc -> so [label="  yes  (cached = true)"]; sc -> sl [label="  no"];
+  sl -> cmp; sl -> nf [label="  missing", style=dashed];
+  b -> bc; bc -> bl [label="  misses"]; bc -> bo [label="  hits  (cached = true)"];
+  bl -> cmp; bl -> bo [label="  missing → failedIds", style=dashed];
+  cmp -> st; st -> so; st -> bo;
+}

@@ -11,6 +11,9 @@ from sqlalchemy.orm import relationship
 
 from app.utils.db import Base
 
+# The only status in which a vehicle can be offered to a client
+AVAILABLE = "AVAILABLE"
+
 
 class CarModel(Base):
     """Car model catalog"""

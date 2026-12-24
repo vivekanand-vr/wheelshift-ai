@@ -137,5 +137,5 @@ class HybridRanker:
                 }
             )
 
-        merged.sort(key=lambda x: x["score"], reverse=True)
+        merged.sort(key=lambda x: (-x["score"], x["vehicleId"]))
         return merged[:limit], "hybrid"

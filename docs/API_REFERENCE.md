@@ -4,7 +4,7 @@
 
 ## Authentication
 
-Every path under `/api/ai` needs the header `X-API-Key: <API_KEY>`. The public paths are `/`, `/health` and `/openapi.json`, plus `/docs` and `/redoc` in development.
+Every path under `/api/ai` needs the header `X-API-Key: <API_KEY>`. The public paths are `/` and `/health`, plus `/docs`, `/redoc` and `/openapi.json` when `ENV=development`.
 
 ## Errors
 
@@ -12,10 +12,11 @@ Every path under `/api/ai` needs the header `X-API-Key: <API_KEY>`. The public p
 |---|---|---|
 | 401 | Header missing or empty | `{"detail": "Missing API key. Include X-API-Key header."}` |
 | 403 | Key does not match | `{"detail": "Invalid API key."}` |
-| 404 | Inquiry not found (single score), or vehicle not found (inventory health) | `{"detail": "Inquiry 999 not found."}` |
+| 404 | Inquiry not found (single score), or vehicle not found (similar vehicles, inventory health) | `{"detail": "Inquiry 999 not found."}` |
 | 409 | Vehicle is sold or exported (inventory health) | `{"detail": "Car 30 is not in stock (SOLD)."}` |
 | 422 | Invalid parameter or body | `{"detail": [{"loc": ["query", "limit"], "msg": "…", "type": "…"}]}` |
-| 500 | Database or engine error | `{"detail": "…"}` or `{"error": "Internal server error", "detail": "…"}` |
+| 500 | Database or engine error | `{"error": "Internal server error", "detail": "An error occurred"}`. In development, `detail` contains the error |
+| 503 | Redis not available (cache endpoints only) | `{"detail": "Cache is not available."}` |
 
 ---
 
@@ -64,7 +65,7 @@ curl -H "X-API-Key: $API_KEY" \
 | `method` | Which engine produced the result |
 | `cached` | `true` when served from Redis |
 
-An unknown vehicle returns 200 with an empty list ([014](../issues/014-unknown-vehicle-returns-200.md)).
+Only vehicles with status `AVAILABLE` are suggested. An empty list means that there is no similar vehicle; an unknown `vehicleId` returns 404.
 
 ---
 
@@ -116,7 +117,7 @@ curl -X POST -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
 }
 ```
 
-The status is 200 even when some or all ids fail; check `failedIds`. Do not rely on the order of `results`, and send each id once ([021](../issues/021-batch-order-and-duplicates.md)).
+The status is 200 even when some or all ids fail; check `failedIds`. `results` are sorted by score, highest first, then by id. Repeated ids are scored once.
 
 ---
 
@@ -177,6 +178,19 @@ curl -H "X-API-Key: $API_KEY" "http://localhost:8000/api/ai/inventory/health/1?t
 ```
 
 `summary` always covers the whole inventory. `totalMatching` counts the vehicles that match `label`; use it for paging.
+
+---
+
+## Cache
+
+The backend can call these after a change, so that the next request is computed again. Both return 204 without a body, also when nothing was cached.
+
+| Endpoint | Call after changing | Without the call |
+|---|---|---|
+| `DELETE /api/ai/cache/vehicles/{vehicleId}?type=car` | Price, model or other attributes of a vehicle | Its own suggestions can be up to 30 minutes old (24 hours for the collaborative endpoint) |
+| `DELETE /api/ai/cache/inquiries/{inquiryId}` | An inquiry, or the client's reservations | The score can be up to 15 minutes old |
+
+Selling a vehicle or changing its price needs no call for the lists of *other* vehicles: status, price and year of suggested vehicles are read from the database every time.
 
 ---
 

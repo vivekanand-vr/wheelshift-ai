@@ -1,0 +1,363 @@
+{
+  "info": {
+    "_postman_id": "a25cd9f4-5b7b-52cc-8ab8-26e7e8e7fdc7",
+    "name": "AI 05 - Cache",
+    "description": "Cache invalidation after a change, plus validation and API-key checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Invalidate a car — 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+              "pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car'), method: 'GET', header: { 'X-API-Key': pm.environment.get('apiKey'), 'Content-Type': 'application/json' } }, function (e, r) { pm.test('Next request is computed again', function () { pm.expect(r.json().cached).to.eql(false); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/vehicles/{{carId}}?type=car",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "vehicles",
+            "{{carId}}"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "car"
+            }
+          ]
+        },
+        "description": "Removes the car's cached suggestions of all engines. Needs Redis."
+      },
+      "response": []
+    },
+    {
+      "name": "Invalidate an inquiry — 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });",
+              "pm.sendRequest({ url: pm.variables.replaceIn('{{baseUrl}}/api/ai/leads/score'), method: 'POST', header: { 'X-API-Key': pm.environment.get('apiKey'), 'Content-Type': 'application/json' }, body: { mode: 'raw', raw: pm.variables.replaceIn('{\"inquiryId\": {{inquiryId}}}') } }, function (e, r) { pm.test('Next request is computed again', function () { pm.expect(r.json().cached).to.eql(false); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{inquiryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "inquiries",
+            "{{inquiryId}}"
+          ]
+        },
+        "description": "Removes the cached lead score. Needs Redis."
+      },
+      "response": []
+    },
+    {
+      "name": "Nothing cached — 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204', function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{unknownId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "inquiries",
+            "{{unknownId}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "Missing type — 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+              "const json = pm.response.json();",
+              "pm.test('Validation error names type', function () { pm.expect(JSON.stringify(json.detail)).to.include('type'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/vehicles/{{carId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "vehicles",
+            "{{carId}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": [
+        {
+          "name": "Example — 422",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/cache/vehicles/{{carId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "cache",
+                "vehicles",
+                "{{carId}}"
+              ]
+            },
+            "description": ""
+          },
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\n        \"query\",\n        \"type\"\n      ],\n      \"msg\": \"Field required\",\n      \"input\": null\n    }\n  ]\n}"
+        }
+      ]
+    },
+    {
+      "name": "No API key — 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+              "const json = pm.response.json();",
+              "pm.test('Says the key is missing', function () { pm.expect(json.detail).to.include('Missing API key'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{inquiryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "inquiries",
+            "{{inquiryId}}"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [
+        {
+          "name": "Example — 401",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{inquiryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "cache",
+                "inquiries",
+                "{{inquiryId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"detail\": \"Missing API key. Include X-API-Key header.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Wrong API key — 403",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+              "const json = pm.response.json();",
+              "pm.test('Says the key is invalid', function () { pm.expect(json.detail).to.include('Invalid API key'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "wrong-key"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{inquiryId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "ai",
+            "cache",
+            "inquiries",
+            "{{inquiryId}}"
+          ]
+        },
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": [
+        {
+          "name": "Example — 403",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "wrong-key"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/cache/inquiries/{{inquiryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "cache",
+                "inquiries",
+                "{{inquiryId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"detail\": \"Invalid API key.\"\n}"
+        }
+      ]
+    }
+  ]
+}

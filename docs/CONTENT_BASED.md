@@ -2,32 +2,39 @@
 
 Compares vehicles by their attributes. It needs no client history, so it works from the first day.
 
-**Source:** `app/services/content_similarity.py`, `app/services/feature_engineering.py`
+**Source:** `app/services/content_similarity.py`
 
 ![Content-based similarity](images/content-similarity-flow.png)
 
 ## Candidates
 
-A vehicle is compared when it has the same type (car or motorcycle), is not `SOLD`, and costs within ±15 % of the source (`PRICE_BAND_PERCENTAGE`). If the source has no price, the price filter is skipped. At most 500 candidates are compared.
-
-## Feature vector
-
-![Feature vector](images/feature-vector.png)
-
-Categories become numbers through fixed codes:
-
-| Feature | Codes |
-|---|---|
-| Fuel | PETROL 0 · DIESEL 1 · ELECTRIC 2 · HYBRID 3 · CNG 4 · LPG 5 |
-| Transmission | MANUAL 0 · AUTOMATIC 1 · AMT 2 · CVT 3 · DCT 4 |
-| Car body type | SEDAN 0 · SUV 1 · HATCHBACK 2 · COUPE 3 · CONVERTIBLE 4 · WAGON 5 · VAN 6 · TRUCK 7 |
-| Motorcycle type | MOTORCYCLE 0 · SCOOTER 1 · SPORT_BIKE 2 · CRUISER 3 · OFF_ROAD 4 · TOURING 5 · NAKED 6 · CAFE_RACER 7 · DIRT_BIKE 8 · MOPED 9 |
-
-Upper and lower case do not matter. An unknown value gets code 0. A missing year counts as 2020.
+A vehicle is compared when it has the same type (car or motorcycle), is `AVAILABLE`, and costs within ±15 % of the source (`PRICE_BAND_PERCENTAGE`). If the source has no price, the price filter is skipped. At most 500 candidates are compared, those closest in price first.
 
 ## Score
 
-The score is the cosine similarity of the two weighted vectors, from 0 to 1. It measures the *angle* between them, not their size, so most scores are above 0.9 and small differences decide the order.
+![Content score](images/content-score.png)
+
+Each attribute is compared on its own and gives a similarity from 0 to 1. The score is their weighted average, so 1 means no difference in any attribute.
+
+- **Price, year and mileage** lose similarity evenly up to a limit: the price band (15 %), 10 years and 100,000 km.
+- **Brand, body type, fuel and transmission** are equal or not. Upper and lower case do not matter, and any value works, so new body types need no change here.
+- Attributes that are unknown for the source vehicle are left out. If only the other vehicle lacks the value, it counts as different.
+
+### Example
+
+The source is a petrol, manual Hyundai SUV from 2020 with 40,000 km for ₹10 lakh:
+
+| Candidate differs only in | Score |
+|---|---|
+| Nothing | 1.00 |
+| Transmission | 0.95 |
+| Fuel | 0.90 |
+| Price ₹10.75 lakh | 0.875 |
+| Body type | 0.85 |
+| Model year 2005 | 0.85 |
+| Brand | 0.80 |
+
+The weights are the `WEIGHT_*` [settings](CONFIGURATION.md#similarity). They do not need to add up to 1.
 
 ## Reasons
 
@@ -36,13 +43,12 @@ All conditions that apply are joined with commas:
 | Condition | Text |
 |---|---|
 | Same make | `same brand` |
-| Price differs by less than 5 % / 10 % | `similar price` / `nearby price` |
+| Both prices known, and less than 5 % / 10 % apart | `similar price` / `nearby price` |
 | Same body or motorcycle type | `same suv type` |
 | Year differs by at most 1 / 3 | `same model year` / `recent model` |
 | Same fuel | `petrol fuel` |
-| None of the above, score above 0.8 / otherwise | `matching features` / `similar segment` |
+| None of the above | `similar segment` |
 
 ## Limitations
 
-- Brand does not influence the score, year and price barely do, and some body types are unknown ([007](../issues/007-content-similarity-does-not-rank-well.md)).
-- Reserved or otherwise unavailable vehicles are suggested ([013](../issues/013-unavailable-vehicles-recommended.md)).
+- The weights and limits are set by judgement. Review the resulting order with the business.

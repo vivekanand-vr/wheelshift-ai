@@ -1,6 +1,6 @@
 """Response schemas"""
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -30,25 +30,16 @@ class SimilarityResponseSchema(BaseModel):
     cached: bool = Field(default=False, description="Whether result was served from cache")
 
 
-class HealthCheckSchema(BaseModel):
-    """Health check response"""
-    status: str
-    service: str
-    version: str
-    environment: str
-    checks: Dict
-
-
 # ── Lead Scoring ────────────────────────────────────────────────────────────
 
 class SignalBreakdownSchema(BaseModel):
-    """Per-signal point contributions for a lead score"""
-    purchasing_history: int = Field(..., ge=0, le=30)
-    inquiry_type: int = Field(..., ge=0, le=20)
-    reservation_status: int = Field(..., ge=0, le=15)
-    inquiry_frequency: int = Field(..., ge=0, le=15)
-    response_engagement: int = Field(..., ge=0, le=10)
-    vehicle_price_band: int = Field(..., ge=0, le=10)
+    """Points per signal; the maximum of each is its LS_WEIGHT_* setting"""
+    purchasing_history: int = Field(..., ge=0)
+    inquiry_type: int = Field(..., ge=0)
+    reservation_status: int = Field(..., ge=0)
+    inquiry_frequency: int = Field(..., ge=0)
+    response_engagement: int = Field(..., ge=0)
+    vehicle_price_band: int = Field(..., ge=0)
 
 
 class LeadScoreSchema(BaseModel):
@@ -67,7 +58,6 @@ class LeadScoreBatchResponseSchema(BaseModel):
     results: List[LeadScoreSchema]
     totalScored: int
     failedIds: List[int] = Field(default_factory=list, description="Inquiry IDs not found in DB")
-
 
 
 # ── Inventory Health ─────────────────────────────────────────────────────────

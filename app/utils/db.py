@@ -3,9 +3,7 @@ from contextlib import contextmanager
 from typing import Generator
 
 from sqlalchemy import create_engine, event, text
-from sqlalchemy.engine import Engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, declarative_base, sessionmaker
 from sqlalchemy.pool import QueuePool
 
 from app.config import get_settings
@@ -25,7 +23,7 @@ engine = create_engine(
 )
 
 # Configure MySQL session settings
-@event.listens_for(Engine, "connect")
+@event.listens_for(engine, "connect")
 def set_mysql_pragma(dbapi_conn, connection_record):
     """Set MySQL session variables on connection"""
     cursor = dbapi_conn.cursor()

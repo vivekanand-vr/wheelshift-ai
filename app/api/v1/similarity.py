@@ -1,12 +1,12 @@
 """Similarity API endpoints"""
 import logging
-from typing import Literal, Optional
+from typing import Callable, Dict, List, Literal, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.models.vehicle_models import Car, Motorcycle
+from app.models.vehicle_models import AVAILABLE, Car, Motorcycle
 from app.schemas.responses import SimilarityResponseSchema
 from app.services.collaborative_similarity import CollaborativeSimilarityService
 from app.services.content_similarity import ContentSimilarityService
@@ -17,86 +17,119 @@ from app.utils.db import get_db
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+# The handlers are plain `def`, so FastAPI runs them in a thread pool and slow database calls
+# do not block other requests. FastAPI also validates the response in that pool, so each handler
+# closes its session first: a finished request waiting for a thread must not hold a connection.
+
 # Results are always computed and cached for the largest allowed limit, then cut to the
 # requested one, so the cache never depends on which limit was asked for first.
 MAX_LIMIT = 50
 
 
-def _from_cache(cached: Optional[dict], vehicle_type: str, limit: int, db: Session) -> Optional[dict]:
-    """Return a cached result without vehicles sold or deleted since, or None if nothing is left."""
-    if not cached or not cached["suggestions"]:
+def _from_cache(
+    engine: str, vehicle_type: str, vehicle_id: int, limit: int, db: Session
+) -> Optional[dict]:
+    """
+    Return a cached result with the current price and year of each vehicle, without vehicles
+    that are no longer available. None if nothing is left or the source vehicle is gone.
+    """
+    cached = CacheService.get_similarity(engine, vehicle_type, vehicle_id)
+    if not cached:
         return None
 
     suggestions = cached["suggestions"]
+    entity = Car if vehicle_type == "car" else Motorcycle
+    year = Car.year if vehicle_type == "car" else Motorcycle.manufacture_year
     try:
-        model = Car if vehicle_type == "car" else Motorcycle
-        ids = [s["vehicleId"] for s in suggestions]
-        rows = db.query(model.id).filter(model.id.in_(ids), model.status != "SOLD").all()
-        in_stock = {row[0] for row in rows}
-        suggestions = [s for s in suggestions if s["vehicleId"] in in_stock]
+        ids = [vehicle_id] + [s["vehicleId"] for s in suggestions]
+        rows = db.query(entity.id, entity.status, entity.selling_price, year).filter(entity.id.in_(ids))
+        current = {row[0]: row for row in rows}
     except SQLAlchemyError as e:
         logger.warning(f"Could not re-check cached suggestions, serving them as they are: {e}")
+    else:
+        if vehicle_id not in current:
+            return None
+        checked = []
+        for s in suggestions:
+            row = current.get(s["vehicleId"])
+            if row and row[1] == AVAILABLE:
+                details = {**s["details"], "price": float(row[2] or 0), "year": row[3]}
+                checked.append({**s, "details": details})
+        suggestions = checked
 
     if not suggestions:
         return None
+    logger.info(f"Returning cached {engine} similarity for {vehicle_type}:{vehicle_id}")
     return {**cached, "suggestions": suggestions[:limit], "cached": True}
 
 
-def _with_limit(response: dict, limit: int) -> dict:
-    return {**response, "suggestions": response["suggestions"][:limit]}
+def _respond(
+    engine: str,
+    vehicle_type: str,
+    vehicle_id: int,
+    limit: int,
+    db: Session,
+    compute: Callable[[], Tuple[List[Dict], str]],
+) -> dict:
+    """Serve from the cache, or compute (suggestions, method) and cache them."""
+    cached = _from_cache(engine, vehicle_type, vehicle_id, limit, db)
+    if cached:
+        return cached
+
+    entity = Car if vehicle_type == "car" else Motorcycle
+    if db.query(entity.id).filter(entity.id == vehicle_id).first() is None:
+        raise HTTPException(
+            status_code=404, detail=f"{vehicle_type.capitalize()} {vehicle_id} not found."
+        )
+
+    suggestions, method = compute()
+    response = {
+        "sourceVehicleId": vehicle_id,
+        "vehicleType": vehicle_type,
+        "suggestions": suggestions,
+        "method": method,
+        "cached": False,
+    }
+    if suggestions:
+        CacheService.set_similarity(engine, vehicle_type, vehicle_id, response)
+    logger.info(
+        f"Computed {len(suggestions)} {engine} suggestions for {vehicle_type}:{vehicle_id} "
+        f"via '{method}'"
+    )
+    return {**response, "suggestions": suggestions[:limit]}
+
+
+def _content(vehicle_type: str, vehicle_id: int, db: Session) -> Tuple[List[Dict], str]:
+    service = ContentSimilarityService(db)
+    find = service.find_similar_cars if vehicle_type == "car" else service.find_similar_motorcycles
+    return find(vehicle_id, limit=MAX_LIMIT), "content"
+
+
+def _collaborative(vehicle_type: str, vehicle_id: int, db: Session) -> Tuple[List[Dict], str]:
+    service = CollaborativeSimilarityService(db)
+    find = service.find_similar_cars if vehicle_type == "car" else service.find_similar_motorcycles
+    return find(vehicle_id, limit=MAX_LIMIT), "collaborative"
 
 
 @router.get(
     "/vehicles/similar/content",
     response_model=SimilarityResponseSchema,
     summary="Content-based similarity",
-    description="Find similar vehicles based on attributes (make, model, price, year, etc.)"
+    description="Find similar vehicles based on attributes (make, price, year, etc.)"
 )
-async def get_content_based_similarity(
+def get_content_based_similarity(
     vehicleId: int = Query(..., description="Source vehicle ID"),
     type: Literal["car", "motorcycle"] = Query(..., description="Vehicle type"),
     limit: int = Query(10, ge=1, le=MAX_LIMIT, description="Maximum results"),
     db: Session = Depends(get_db)
 ):
     """Get content-based similar vehicles"""
-    logger.info(f"Content similarity request: {type} ID={vehicleId}, limit={limit}")
-    
     try:
-        # Check cache first
-        cached_result = _from_cache(CacheService.get_similarity(type, vehicleId), type, limit, db)
-        if cached_result:
-            logger.info(f"Returning cached content similarity for {type}:{vehicleId}")
-            return cached_result
-        
-        # Compute similarity
-        service = ContentSimilarityService(db)
-        
-        if type == "car":
-            suggestions = service.find_similar_cars(vehicleId, limit=MAX_LIMIT)
-        else:
-            suggestions = service.find_similar_motorcycles(vehicleId, limit=MAX_LIMIT)
-        
-        response = {
-            "sourceVehicleId": vehicleId,
-            "vehicleType": type,
-            "suggestions": suggestions,
-            "method": "content",
-            "cached": False
-        }
-        
-        # Cache result
-        if suggestions:
-            CacheService.set_similarity(type, vehicleId, response)
-        
-        logger.info(f"Computed {len(suggestions)} content-based suggestions for {type}:{vehicleId}")
-        return _with_limit(response, limit)
-        
-    except Exception as e:
-        logger.error(f"Error computing content similarity for {type}:{vehicleId}: {e}", exc_info=True)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error computing similarity: {str(e)}"
+        return _respond(
+            "content", type, vehicleId, limit, db, lambda: _content(type, vehicleId, db)
         )
+    finally:
+        db.close()
 
 
 @router.get(
@@ -105,7 +138,7 @@ async def get_content_based_similarity(
     summary="Collaborative filtering similarity",
     description="Find similar vehicles based on shared client inquiry history"
 )
-async def get_collaborative_similarity(
+def get_collaborative_similarity(
     vehicleId: int = Query(..., description="Source vehicle ID"),
     type: Literal["car", "motorcycle"] = Query(..., description="Vehicle type"),
     limit: int = Query(10, ge=1, le=MAX_LIMIT, description="Maximum results"),
@@ -116,55 +149,20 @@ async def get_collaborative_similarity(
     Falls back to content-based similarity when interaction data is insufficient
     (fewer than MIN_INTERACTIONS_THRESHOLD inquiries or MIN_CLIENTS_THRESHOLD clients).
     """
-    logger.info(f"Collaborative similarity request: {type} ID={vehicleId}, limit={limit}")
-
     try:
-        # Check collaborative cache first (24h TTL)
-        cached_result = _from_cache(
-            CacheService.get_collaborative_similarity(type, vehicleId), type, limit, db
+        result = _respond(
+            "collaborative", type, vehicleId, limit, db, lambda: _collaborative(type, vehicleId, db)
         )
-        if cached_result:
-            logger.info(f"Returning cached collaborative similarity for {type}:{vehicleId}")
-            return cached_result
+        if result["suggestions"]:
+            return result
 
-        service = CollaborativeSimilarityService(db)
-
-        if type == "car":
-            suggestions = service.find_similar_cars(vehicleId, limit=MAX_LIMIT)
-        else:
-            suggestions = service.find_similar_motorcycles(vehicleId, limit=MAX_LIMIT)
-
-        # Fall back to content-based when insufficient interaction data
-        if not suggestions:
-            logger.info(
-                f"Collaborative fallback to content-based for {type}:{vehicleId} "
-                "(insufficient interaction data)"
-            )
-            return await get_content_based_similarity(vehicleId, type, limit, db)
-
-        response = {
-            "sourceVehicleId": vehicleId,
-            "vehicleType": type,
-            "suggestions": suggestions,
-            "method": "collaborative",
-            "cached": False,
-        }
-
-        CacheService.set_collaborative_similarity(type, vehicleId, response)
-        logger.info(
-            f"Computed {len(suggestions)} collaborative suggestions for {type}:{vehicleId}"
+        # The fallback is cached as a content result, which expires sooner
+        logger.info(f"Collaborative fallback to content-based for {type}:{vehicleId}")
+        return _respond(
+            "content", type, vehicleId, limit, db, lambda: _content(type, vehicleId, db)
         )
-        return _with_limit(response, limit)
-
-    except Exception as e:
-        logger.error(
-            f"Error computing collaborative similarity for {type}:{vehicleId}: {e}",
-            exc_info=True,
-        )
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error computing collaborative similarity: {str(e)}",
-        )
+    finally:
+        db.close()
 
 
 @router.get(
@@ -173,54 +171,18 @@ async def get_collaborative_similarity(
     summary="Vehicle similarity (hybrid)",
     description="Find similar vehicles using hybrid approach (60% content + 40% collaborative)"
 )
-async def get_similar_vehicles(
+def get_similar_vehicles(
     vehicleId: int = Query(..., description="Source vehicle ID"),
     type: Literal["car", "motorcycle"] = Query(..., description="Vehicle type"),
     limit: int = Query(10, ge=1, le=MAX_LIMIT, description="Maximum results"),
     db: Session = Depends(get_db)
 ):
     """Get similar vehicles using hybrid ranking (content-based + collaborative filtering)."""
-    logger.info(f"Hybrid similarity request: {type} ID={vehicleId}, limit={limit}")
-
+    ranker = HybridRanker(db)
+    find = ranker.find_similar_cars if type == "car" else ranker.find_similar_motorcycles
     try:
-        # Precomputed results first, then on-demand results
-        cached_result = _from_cache(
-            CacheService.get_precomputed_similarity(type, vehicleId), type, limit, db
-        ) or _from_cache(CacheService.get_hybrid_similarity(type, vehicleId), type, limit, db)
-        if cached_result:
-            logger.info(f"Returning cached hybrid similarity for {type}:{vehicleId}")
-            return cached_result
-
-        ranker = HybridRanker(db)
-
-        if type == "car":
-            suggestions, method = ranker.find_similar_cars(vehicleId, limit=MAX_LIMIT)
-        else:
-            suggestions, method = ranker.find_similar_motorcycles(vehicleId, limit=MAX_LIMIT)
-
-        response = {
-            "sourceVehicleId": vehicleId,
-            "vehicleType": type,
-            "suggestions": suggestions,
-            "method": method,
-            "cached": False,
-        }
-
-        # Cache on-demand hybrid results
-        if suggestions:
-            CacheService.set_hybrid_similarity(type, vehicleId, response)
-        logger.info(
-            f"Computed {len(suggestions)} hybrid suggestions for {type}:{vehicleId} "
-            f"via '{method}'"
+        return _respond(
+            "hybrid", type, vehicleId, limit, db, lambda: find(vehicleId, limit=MAX_LIMIT)
         )
-        return _with_limit(response, limit)
-
-    except Exception as e:
-        logger.error(
-            f"Error computing hybrid similarity for {type}:{vehicleId}: {e}",
-            exc_info=True,
-        )
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error computing similarity: {str(e)}",
-        )
+    finally:
+        db.close()

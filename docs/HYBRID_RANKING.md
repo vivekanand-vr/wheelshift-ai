@@ -44,5 +44,4 @@ Reasons from both engines are joined with ` + `, for example `same brand, simila
 
 ## Limitations
 
-- The first request for a vehicle is slow with many candidates ([012](../issues/012-one-query-per-candidate.md)). Repeated requests are served from the cache for 30 minutes.
-- Content scores are usually above 0.9 and collaborative scores much lower, so the content engine has more influence than 60 % ([007](../issues/007-content-similarity-does-not-rank-well.md)).
+- The two scores are on different scales. The best content scores are usually well above the best collaborative ones, so the content engine has more influence than 60 %.

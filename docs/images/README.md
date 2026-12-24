@@ -12,7 +12,7 @@ Each PNG is rendered from the Graphviz source with the same name in [`src/`](src
 | `backend-integration.png` | Calls from the backend and the fallback | BACKEND_INTEGRATION |
 | `hybrid-ranking.png` | How the engines are combined | HYBRID_RANKING |
 | `content-similarity-flow.png` | Steps of the content engine | CONTENT_BASED |
-| `feature-vector.png` | Columns → normalised → weighted values | CONTENT_BASED |
+| `content-score.png` | Attributes → similarities → weights → score | CONTENT_BASED |
 | `collaborative-flow.png` | Steps of the collaborative engine | COLLABORATIVE_FILTERING |
 | `collaborative-example.png` | Worked scoring example | COLLABORATIVE_FILTERING |
 | `lead-scoring-model.png` | Six signals and labels | LEAD_SCORING |

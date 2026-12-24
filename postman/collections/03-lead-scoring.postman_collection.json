@@ -127,7 +127,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": false,\n  \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n}"
+              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": false,\n  \"scoredAt\": \"2026-12-23T13:53:22.422431Z\"\n}"
             }
           ]
         },
@@ -221,7 +221,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": true,\n  \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n}"
+              "body": "{\n  \"inquiryId\": 1,\n  \"clientId\": 1,\n  \"score\": 72,\n  \"priority\": \"Hot\",\n  \"breakdown\": {\n    \"purchasing_history\": 15,\n    \"inquiry_type\": 20,\n    \"reservation_status\": 10,\n    \"inquiry_frequency\": 10,\n    \"response_engagement\": 10,\n    \"vehicle_price_band\": 7\n  },\n  \"cached\": true,\n  \"scoredAt\": \"2026-12-23T13:53:22.422431Z\"\n}"
             }
           ]
         },
@@ -530,7 +530,8 @@
                   "  pm.expect(s.priority).to.be.oneOf(['Hot', 'Warm', 'Cold']);",
                   "}",
                   "pm.test('Envelope', function () { pm.expect(json.totalScored).to.eql(json.results.length); pm.expect(json.failedIds).to.be.an('array'); });",
-                  "pm.test('Every score is consistent', function () { json.results.forEach(checkScore); });"
+                  "pm.test('Every score is consistent', function () { json.results.forEach(checkScore); });",
+                  "pm.test('Sorted by score, highest first', function () { const s = json.results.map(function (r) { return r.score; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; })); });"
                 ]
               }
             }
@@ -556,7 +557,7 @@
                 "batch"
               ]
             },
-            "description": "1 to 50 ids. Cache hits come first; do not rely on the order of `results`.",
+            "description": "1 to 50 ids, sorted by score.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"inquiryIds\": [{{inquiryId}}, {{inquiryId2}}, {{inquiryId3}}]\n}",
@@ -591,7 +592,7 @@
                     "batch"
                   ]
                 },
-                "description": "1 to 50 ids. Cache hits come first; do not rely on the order of `results`.",
+                "description": "1 to 50 ids, sorted by score.",
                 "body": {
                   "mode": "raw",
                   "raw": "{\n  \"inquiryIds\": [{{inquiryId}}, {{inquiryId2}}, {{inquiryId3}}]\n}",
@@ -612,7 +613,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n    },\n    {\n      \"inquiryId\": 2,\n      \"clientId\": 1,\n      \"score\": 60,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 18,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 0,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T05:02:30.569156Z\"\n    },\n    {\n      \"inquiryId\": 3,\n      \"clientId\": 1,\n      \"score\": 62,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 15,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 5,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-22T05:02:30.569738Z\"\n    }\n  ],\n  \"totalScored\": 3,\n  \"failedIds\": []\n}"
+              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-23T13:53:22.422431Z\"\n    },\n    {\n      \"inquiryId\": 3,\n      \"clientId\": 1,\n      \"score\": 62,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 15,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 5,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-23T13:53:22.441100Z\"\n    },\n    {\n      \"inquiryId\": 2,\n      \"clientId\": 1,\n      \"score\": 60,\n      \"priority\": \"Warm\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 18,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 0,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": false,\n      \"scoredAt\": \"2026-12-23T13:53:22.441083Z\"\n    }\n  ],\n  \"totalScored\": 3,\n  \"failedIds\": []\n}"
             }
           ]
         },
@@ -635,6 +636,7 @@
                   "}",
                   "pm.test('Envelope', function () { pm.expect(json.totalScored).to.eql(json.results.length); pm.expect(json.failedIds).to.be.an('array'); });",
                   "pm.test('Every score is consistent', function () { json.results.forEach(checkScore); });",
+                  "pm.test('Sorted by score, highest first', function () { const s = json.results.map(function (r) { return r.score; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; })); });",
                   "pm.test('Unknown id is reported', function () { pm.expect(json.failedIds).to.include(Number(pm.variables.get('unknownId'))); });"
                 ]
               }
@@ -717,7 +719,113 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-22T05:02:30.555431Z\"\n    }\n  ],\n  \"totalScored\": 1,\n  \"failedIds\": [\n    999999999\n  ]\n}"
+              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-23T13:53:22.422431Z\"\n    }\n  ],\n  \"totalScored\": 1,\n  \"failedIds\": [\n    999999999\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Repeated ids — scored once",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkScore(s) {",
+                  "  const max = { purchasing_history: 30, inquiry_type: 20, reservation_status: 15, inquiry_frequency: 15, response_engagement: 10, vehicle_price_band: 10 };",
+                  "  let sum = 0;",
+                  "  Object.keys(max).forEach(function (k) { pm.expect(s.breakdown[k], k).to.be.within(0, max[k]); sum += s.breakdown[k]; });",
+                  "  pm.expect(s.score).to.eql(sum);",
+                  "  pm.expect(s.priority).to.be.oneOf(['Hot', 'Warm', 'Cold']);",
+                  "}",
+                  "pm.test('Envelope', function () { pm.expect(json.totalScored).to.eql(json.results.length); pm.expect(json.failedIds).to.be.an('array'); });",
+                  "pm.test('Every score is consistent', function () { json.results.forEach(checkScore); });",
+                  "pm.test('Sorted by score, highest first', function () { const s = json.results.map(function (r) { return r.score; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; })); });",
+                  "pm.test('One result and one failed id', function () { pm.expect(json.results.length).to.eql(1); pm.expect(json.failedIds).to.eql([Number(pm.variables.get('unknownId'))]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/leads/score/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "leads",
+                "score",
+                "batch"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inquiryIds\": [{{inquiryId}}, {{inquiryId}}, {{unknownId}}, {{unknownId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/leads/score/batch",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "leads",
+                    "score",
+                    "batch"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"inquiryIds\": [{{inquiryId}}, {{inquiryId}}, {{unknownId}}, {{unknownId}}]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"results\": [\n    {\n      \"inquiryId\": 1,\n      \"clientId\": 1,\n      \"score\": 72,\n      \"priority\": \"Hot\",\n      \"breakdown\": {\n        \"purchasing_history\": 15,\n        \"inquiry_type\": 20,\n        \"reservation_status\": 10,\n        \"inquiry_frequency\": 10,\n        \"response_engagement\": 10,\n        \"vehicle_price_band\": 7\n      },\n      \"cached\": true,\n      \"scoredAt\": \"2026-12-23T13:53:22.422431Z\"\n    }\n  ],\n  \"totalScored\": 1,\n  \"failedIds\": [\n    999999999\n  ]\n}"
             }
           ]
         },

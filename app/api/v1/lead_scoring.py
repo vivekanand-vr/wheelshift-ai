@@ -66,7 +66,7 @@ def _to_schema(result: LeadScoreResult, cached: bool = False) -> LeadScoreSchema
         "for one inquiry, along with a per-signal breakdown."
     ),
 )
-async def score_single(body: ScoreRequest, db: Session = Depends(get_db)):
+def score_single(body: ScoreRequest, db: Session = Depends(get_db)):
     logger.info(f"Lead score request: inquiry_id={body.inquiryId}")
 
     cached = CacheService.get_lead_score(body.inquiryId)
@@ -77,6 +77,7 @@ async def score_single(body: ScoreRequest, db: Session = Depends(get_db)):
 
     service = LeadScoringService(db)
     result = service.score_inquiry(body.inquiryId)
+    db.close()  # release the connection before response validation, see similarity.py
     if result is None:
         raise HTTPException(
             status_code=404,
@@ -98,18 +99,20 @@ async def score_single(body: ScoreRequest, db: Session = Depends(get_db)):
     summary="Score a batch of inquiries",
     description=(
         "Score up to 50 inquiries in one call. "
-        "Cache hits are served immediately; misses are scored together to avoid N+1 DB queries. "
+        "Cache hits are served immediately; misses are scored together with a fixed number of DB queries. "
+        "Results are sorted by score, highest first. Repeated IDs are scored once. "
         "Inquiry IDs not found in the database are listed in failedIds."
     ),
 )
-async def score_batch(body: BatchScoreRequest, db: Session = Depends(get_db)):
-    logger.info(f"Batch lead score request: {len(body.inquiryIds)} inquiries")
+def score_batch(body: BatchScoreRequest, db: Session = Depends(get_db)):
+    inquiry_ids = list(dict.fromkeys(body.inquiryIds))  # each id once
+    logger.info(f"Batch lead score request: {len(inquiry_ids)} inquiries")
 
     # Split IDs into cache hits and misses
     cached_results: List[LeadScoreSchema] = []
     miss_ids: List[int] = []
 
-    for iid in body.inquiryIds:
+    for iid in inquiry_ids:
         hit = CacheService.get_lead_score(iid)
         if hit:
             hit["cached"] = True
@@ -124,12 +127,13 @@ async def score_batch(body: BatchScoreRequest, db: Session = Depends(get_db)):
     if miss_ids:
         service = LeadScoringService(db)
         computed, failed_ids = service.score_batch(miss_ids)
+        db.close()  # release the connection before response validation, see similarity.py
         for result in computed:
             schema = _to_schema(result)
             CacheService.set_lead_score(result.inquiry_id, schema.model_dump(mode="json"))
             fresh_results.append(schema)
 
-    all_results = cached_results + fresh_results
+    all_results = sorted(cached_results + fresh_results, key=lambda r: (-r.score, r.inquiryId))
 
     logger.info(
         f"Batch complete: {len(all_results)} scored "

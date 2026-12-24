@@ -30,7 +30,8 @@ def verify_api_key(api_key: str = Security(API_KEY_HEADER)) -> str:
             detail="Missing API key. Include X-API-Key header.",
         )
 
-    if not secrets.compare_digest(api_key, settings.api_key):
+    # Bytes, because compare_digest rejects non-ASCII text. Header values are decoded as latin-1.
+    if not secrets.compare_digest(api_key.encode("latin-1"), settings.api_key.encode()):
         logger.warning("Rejected request: invalid API key")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

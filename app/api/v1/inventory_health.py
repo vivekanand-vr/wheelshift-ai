@@ -61,6 +61,7 @@ def list_inventory_health(
     db: Session = Depends(get_db),
 ):
     results = InventoryHealthService(db).assess_inventory(type)
+    db.close()  # release the connection before response validation, see similarity.py
     labels = [r.health_label for r in results]
     selected = [r for r in results if label is None or r.health_label == label]
     logger.info(f"Inventory health: {len(results)} {type}s assessed, {len(selected)} selected")
@@ -98,4 +99,6 @@ def get_inventory_health(
             status_code=409,
             detail=f"{type.capitalize()} {vehicleId} is not in stock ({vehicle.status}).",
         )
-    return _to_schema(service.assess_one(type, vehicle))
+    result = service.assess_one(type, vehicle)
+    db.close()  # release the connection before response validation, see similarity.py
+    return _to_schema(result)

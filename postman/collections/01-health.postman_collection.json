@@ -155,7 +155,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"status\": \"healthy\",\n  \"service\": \"wheelshift-ai\",\n  \"version\": \"0.1.0\",\n  \"environment\": \"development\",\n  \"checks\": {\n    \"database\": {\n      \"status\": \"up\",\n      \"host\": \"localhost\",\n      \"port\": 3307\n    },\n    \"redis\": {\n      \"status\": \"up\",\n      \"host\": \"localhost\",\n      \"port\": 6379\n    },\n    \"collaborative_filtering\": {\n      \"status\": \"enabled\"\n    }\n  }\n}"
+          "body": "{\n  \"status\": \"healthy\",\n  \"service\": \"wheelshift-ai\",\n  \"version\": \"0.1.0\",\n  \"environment\": \"development\",\n  \"checks\": {\n    \"database\": {\n      \"status\": \"up\"\n    },\n    \"redis\": {\n      \"status\": \"up\"\n    },\n    \"collaborative_filtering\": {\n      \"status\": \"enabled\"\n    }\n  }\n}"
         }
       ]
     },
@@ -169,7 +169,7 @@
             "exec": [
               "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
               "const json = pm.response.json();",
-              "pm.test('Documents the API routes', function () { pm.expect(json.paths).to.include.keys('/api/ai/vehicles/similar', '/api/ai/vehicles/similar/content', '/api/ai/vehicles/similar/collaborative', '/api/ai/leads/score', '/api/ai/leads/score/batch', '/api/ai/inventory/health', '/api/ai/inventory/health/{vehicleId}'); });"
+              "pm.test('Documents the API routes', function () { pm.expect(json.paths).to.include.keys('/api/ai/vehicles/similar', '/api/ai/vehicles/similar/content', '/api/ai/vehicles/similar/collaborative', '/api/ai/leads/score', '/api/ai/leads/score/batch', '/api/ai/inventory/health', '/api/ai/inventory/health/{vehicleId}', '/api/ai/cache/vehicles/{vehicleId}', '/api/ai/cache/inquiries/{inquiryId}'); });"
             ]
           }
         }

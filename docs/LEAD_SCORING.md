@@ -53,7 +53,7 @@ The backend stores this field as free text. Unknown values are written to the lo
 | Condition | Points |
 |---|---|
 | Status is `IN_PROGRESS` or `RESPONDED` | 5 |
-| Staff responded in under 2 hours / under 24 hours | 5 / 3 |
+| Staff responded in under 2 hours / under 24 hours. A response dated before the inquiry is ignored | 5 / 3 |
 
 **6 · Vehicle price band (max 10).** Selling price of the vehicle in the inquiry.
 
@@ -90,4 +90,4 @@ Scores are cached for 15 minutes (`CACHE_TTL_LEAD_SCORE`), so a status change ca
 - The lowest possible score is 8, not 0, because three signals have a minimum above zero.
 - The points are set by judgement, not learned from past sales. Comparing scores with real conversions would be the natural next step.
 - `CLOSED` inquiries can be scored too; they only lose the 5 status points.
-- The weights are only partly configurable ([018](../issues/018-lead-weights-not-configurable.md)).
+- The points above are for the default weights. Other `LS_WEIGHT_*` [settings](CONFIGURATION.md#lead-scoring) scale all steps of a signal.

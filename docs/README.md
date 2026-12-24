@@ -13,4 +13,4 @@
 | [INVENTORY_HEALTH.md](INVENTORY_HEALTH.md) | How vehicles in stock are labelled, and the suggested actions |
 | [images/](images/README.md) | Diagrams and how to regenerate them |
 
-The documents describe what the code does today. Where that differs from what is intended, they link to the report in [`/issues`](../issues/README.md).
+The documents describe what the code does today. Open bugs are listed in [`/issues`](../issues/README.md).

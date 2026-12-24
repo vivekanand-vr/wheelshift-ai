@@ -3,14 +3,14 @@ import logging
 import sys
 from typing import Any, Dict
 
-from pythonjsonlogger import jsonlogger
+from pythonjsonlogger.json import JsonFormatter
 
 from app.config import get_settings
 
 settings = get_settings()
 
 
-class CustomJsonFormatter(jsonlogger.JsonFormatter):
+class CustomJsonFormatter(JsonFormatter):
     """Custom JSON formatter with additional fields"""
     
     def add_fields(
@@ -20,6 +20,7 @@ class CustomJsonFormatter(jsonlogger.JsonFormatter):
         message_dict: Dict[str, Any]
     ) -> None:
         super().add_fields(log_record, record, message_dict)
+        log_record['level'] = record.levelname
         log_record['service'] = 'wheelshift-ai'
         log_record['environment'] = settings.env
         if not log_record.get('timestamp'):

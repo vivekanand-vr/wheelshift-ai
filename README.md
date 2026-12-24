@@ -36,8 +36,6 @@ CREATE USER 'wheelshift_ai'@'%' IDENTIFIED BY '<choose-a-password>';
 GRANT SELECT ON wheelshift_db.* TO 'wheelshift_ai'@'%';
 ```
 
-Use letters and digits only ([issue 016](issues/016-passwords-not-url-encoded.md)).
-
 **2. Configure**
 
 ```bash
@@ -48,7 +46,7 @@ Set two values in `.env`:
 
 | Variable | Value |
 |---|---|
-| `DB_PASSWORD` | The password from step 1 |
+| `DB_PASSWORD` | The password from step 1. Put it in single quotes if it contains `#`, `$` or spaces |
 | `API_KEY` | A shared secret. It must equal `AI_SERVICE_API_KEY` in the backend. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` |
 
 **3. Run**
@@ -97,6 +95,7 @@ python run.py                   # port 8000, auto-reload
 | `POST` | `/api/ai/leads/score/batch` | Score up to 50 inquiries |
 | `GET` | `/api/ai/inventory/health` | Health of the whole inventory, worst first |
 | `GET` | `/api/ai/inventory/health/{vehicleId}` | Health of one vehicle |
+| `DELETE` | `/api/ai/cache/vehicles/{vehicleId}` · `/api/ai/cache/inquiries/{inquiryId}` | Forget cached results after a change |
 | `GET` | `/` · `/health` | Service info · dependency health (public) |
 
 Everything under `/api/ai` requires the `X-API-Key` header. See the [API reference](docs/API_REFERENCE.md) for parameters, examples and errors.
@@ -117,7 +116,7 @@ Everything under `/api/ai` requires the `X-API-Key` header. See the [API referen
 | [Postman](postman/README.md) | Test the API by hand or with Newman |
 | [Known issues](issues/README.md) | See open bugs and suggested fixes |
 
-> **Before deploying,** read the [known issues](issues/README.md). Five are rated high, including one that stops a Dockerised backend from reaching this service (011).
+> **For production,** read [Architecture → Deployment](docs/ARCHITECTURE.md#deployment).
 
 ---
 
@@ -129,10 +128,9 @@ app/
 ├── config.py          Settings, loaded from environment variables / .env
 ├── security.py        X-API-Key check
 ├── api/v1/            HTTP endpoints: similarity.py, lead_scoring.py,
-│                      inventory_health.py
-├── services/          Engines: feature_engineering, content_similarity,
-│                      collaborative_similarity, hybrid_ranker, lead_scoring,
-│                      inventory_health
+│                      inventory_health.py, cache.py
+├── services/          Engines: content_similarity, collaborative_similarity,
+│                      hybrid_ranker, lead_scoring, inventory_health
 ├── models/            Read-only SQLAlchemy models of the backend's tables
 ├── schemas/           Response schemas
 └── utils/             Database session, Redis cache, JSON logging
@@ -148,11 +146,11 @@ tests/                 Unit and API tests
 pytest tests/ -v
 ```
 
-The 89 tests cover the scoring rules, feature normalisation, and the HTTP API with an in-memory database and Redis, so nothing needs to be running. The [Postman collections](postman/README.md) check the HTTP API against a running service.
+The 168 tests cover the scoring rules, the settings and the HTTP API with an in-memory database and Redis, so nothing needs to be running. The [Postman collections](postman/README.md) check the HTTP API against a running service.
 
 ## Tech stack
 
-Python 3.11 · FastAPI · Pydantic 2 · SQLAlchemy 2 + PyMySQL · Redis · scikit-learn · Docker
+Python 3.11 · FastAPI · Pydantic 2 · SQLAlchemy 2 + PyMySQL · Redis · Docker
 
 ## License
 

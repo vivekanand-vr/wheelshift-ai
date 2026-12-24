@@ -3,17 +3,18 @@ digraph "content-similarity-flow" {
   node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
   edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
   in   [label="vehicleId · type · limit", shape=oval, fillcolor="#e0e7ff"];
-  feat [label="1 · Load source features\nRedis features:{type}:{id}:v1, else MySQL", fillcolor="#dbeafe"];
+  feat [label="1 · Load the source vehicle with its model", fillcolor="#dbeafe"];
   found[label="Source vehicle found?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
-  band [label="2 · Select candidates\nstatus ≠ SOLD · price within ±15 % · at most 500\n(no price filter when the source has no price)", fillcolor="#dbeafe"];
-  vec  [label="3 · Build a 6-value weighted vector per candidate", fillcolor="#dcfce7"];
-  cos  [label="4 · Cosine similarity with the source vector", fillcolor="#dcfce7"];
+  band [label="2 · Select candidates\nstatus = AVAILABLE · price within ±15 % · the 500 closest in price\n(no price filter when the source has no price)", fillcolor="#dbeafe"];
+  vec  [label="3 · Compare each attribute (0 to 1)\nprice · year · mileage · brand · body type · fuel · transmission", fillcolor="#dcfce7"];
+  cos  [label="4 · Weighted average = score", fillcolor="#dcfce7"];
   why  [label="5 · Generate reasons\nsame brand · similar price · same body type · year · fuel", fillcolor="#dcfce7"];
   top  [label="6 · Sort by score, keep the top limit", fillcolor="#dcfce7"];
   out  [label="method = content\ncached for 30 min", shape=note, fillcolor="#dcfce7"];
+  nf [label="404  Vehicle not found", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
   none [label="Empty suggestions", shape=note, fillcolor="#fff7ed", color="#c2410c"];
   in -> feat -> found;
-  found -> band [label="  yes"]; found -> none [label="  no"];
+  found -> band [label="  yes"]; found -> nf [label="  no"];
   band -> vec [label="  candidates"]; band -> none [label="  none in band", style=dashed];
   vec -> cos -> why -> top -> out;
 }

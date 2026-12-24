@@ -135,7 +135,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.8654,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.8468,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.7276,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.7185,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.5924,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    }\n  ],\n  \"method\": \"hybrid\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.7698,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.6712,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.6116,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.5897,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 26,\n      \"score\": 0.4066,\n      \"reason\": \"same brand, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2018,\n        \"price\": 1130000.0\n      }\n    }\n  ],\n  \"method\": \"hybrid\",\n  \"cached\": false\n}"
             }
           ]
         },
@@ -245,7 +245,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9399,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9248,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.8948,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 2,\n      \"score\": 0.57,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2020,\n        \"price\": 152000.0\n      }\n    },\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.5248,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2019,\n        \"price\": 156000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         }
@@ -362,7 +362,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.9978,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.9905,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.9874,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    },\n    {\n      \"vehicleId\": 9,\n      \"score\": 0.9812,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2017,\n        \"price\": 1045000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.9753,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.8385,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.7971,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.7606,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 26,\n      \"score\": 0.6777,\n      \"reason\": \"same brand, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2018,\n        \"price\": 1130000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.6742,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         },
@@ -474,7 +474,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9399,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9248,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.8948,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 2,\n      \"score\": 0.57,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2020,\n        \"price\": 152000.0\n      }\n    },\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.5248,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2019,\n        \"price\": 156000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         }
@@ -703,7 +703,106 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9399,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9248,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.8948,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 2,\n      \"score\": 0.57,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2020,\n        \"price\": 152000.0\n      }\n    },\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.5248,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2019,\n        \"price\": 156000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unknown vehicle",
+      "item": [
+        {
+          "name": "Unknown vehicle — 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says not found', function () { pm.expect(json.detail).to.include('not found'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{unknownId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{unknownId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 404",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{unknownId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{unknownId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Car 999999999 not found.\"\n}"
             }
           ]
         }

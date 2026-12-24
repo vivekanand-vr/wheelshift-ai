@@ -1,61 +1,58 @@
-"""Basic tests for content-based similarity"""
+"""Unit tests for the content similarity score"""
 import pytest
-from unittest.mock import Mock, patch
 
-from app.services.feature_engineering import FeatureEngineer
+from app.services.content_similarity import ContentSimilarityService
 
-
-def test_feature_engineer_normalize_price():
-    """Test price normalization"""
-    assert FeatureEngineer._normalize_price(0) == 0.0
-    assert FeatureEngineer._normalize_price(25_000_000) == 0.5
-    assert FeatureEngineer._normalize_price(50_000_000) == 1.0
-    assert FeatureEngineer._normalize_price(100_000_000) == 1.0  # Capped at 1.0
+SOURCE = dict(make="Hyundai", model="Creta", year=2020, price=1_000_000.0, mileage=40_000,
+              body_type="SUV", fuel_type="PETROL", transmission="MANUAL")
 
 
-def test_feature_engineer_normalize_year():
-    """Test year normalization"""
-    assert FeatureEngineer._normalize_year(1980) == 0.0
-    assert FeatureEngineer._normalize_year(2003) == 0.5
-    assert FeatureEngineer._normalize_year(2026) == 1.0
+def score(source=None, **candidate):
+    source = {**SOURCE, **(source or {})}
+    return ContentSimilarityService._score(source, {**source, **candidate})
 
 
-def test_feature_engineer_normalize_mileage():
-    """Test mileage normalization"""
-    assert FeatureEngineer._normalize_mileage(0) == 0.0
-    assert FeatureEngineer._normalize_mileage(250_000) == 0.5
-    assert FeatureEngineer._normalize_mileage(500_000) == 1.0
-    assert FeatureEngineer._normalize_mileage(1_000_000) == 1.0  # Capped
+def test_identical_vehicles_score_one():
+    assert score() == 1.0
 
 
-def test_feature_engineer_normalize_engine_cc():
-    """Test engine capacity normalization"""
-    assert FeatureEngineer._normalize_engine_cc(0) == 0.0
-    assert FeatureEngineer._normalize_engine_cc(3000) == 0.5
-    assert FeatureEngineer._normalize_engine_cc(6000) == 1.0
+@pytest.mark.parametrize("candidate, expected", [
+    ({"make": "Tata"}, 0.80),
+    ({"body_type": "Sedan"}, 0.85),
+    ({"fuel_type": "DIESEL"}, 0.90),
+    ({"transmission": "DCT"}, 0.95),
+    ({"price": 1_075_000.0}, 0.875),   # half of the 15 % price band
+    ({"price": 1_150_000.0}, 0.75),
+    ({"year": 2015}, 0.925),
+    ({"year": 2005}, 0.85),            # 10 years or more: no similarity left
+    ({"mileage": 90_000}, 0.95),
+])
+def test_each_attribute_costs_its_weight(candidate, expected):
+    assert score(**candidate) == pytest.approx(expected)
 
 
-def test_fuel_type_encoding():
-    """Test fuel type categorical encoding"""
-    assert FeatureEngineer.FUEL_TYPE_MAP["PETROL"] == 0
-    assert FeatureEngineer.FUEL_TYPE_MAP["DIESEL"] == 1
-    assert FeatureEngineer.FUEL_TYPE_MAP["ELECTRIC"] == 2
-    assert FeatureEngineer.FUEL_TYPE_MAP["HYBRID"] == 3
+def test_all_other_categories_are_equally_different():
+    assert score(fuel_type="DIESEL") == score(fuel_type="ELECTRIC") == score(fuel_type="LPG")
 
 
-def test_transmission_encoding():
-    """Test transmission type categorical encoding"""
-    assert FeatureEngineer.TRANSMISSION_MAP["MANUAL"] == 0
-    assert FeatureEngineer.TRANSMISSION_MAP["AUTOMATIC"] == 1
-    assert FeatureEngineer.TRANSMISSION_MAP["CVT"] == 3
+def test_unmapped_body_types_are_distinguished():
+    assert score({"body_type": "MUV"}) == 1.0
+    assert score({"body_type": "MUV"}, body_type="Sedan") < 1.0
 
 
-# Integration test would require database setup
-# @pytest.mark.integration
-# def test_content_similarity_service(db_session):
-#     """Test content similarity service with real database"""
-#     service = ContentSimilarityService(db_session)
-#     results = service.find_similar_cars(1, limit=5)
-#     assert len(results) <= 5
-#     assert all("vehicleId" in r for r in results)
-#     assert all("score" in r for r in results)
+def test_case_and_spaces_do_not_matter():
+    assert score(make=" HYUNDAI", body_type="suv") == 1.0
+
+
+def test_attributes_unknown_for_the_source_are_ignored():
+    unknown = dict(body_type=None, fuel_type=None, transmission=None, price=0.0, mileage=None)
+    assert score(unknown, body_type="SUV", price=500_000.0, mileage=10) == 1.0
+
+
+def test_attributes_unknown_for_the_candidate_count_as_different():
+    assert score(body_type=None, mileage=None) == pytest.approx(0.75)
+
+
+def test_nothing_in_common_scores_zero():
+    assert score(make="Tata", year=2000, price=5_000_000.0, mileage=500_000, body_type="Sedan",
+                 fuel_type="DIESEL", transmission="AMT") == 0.0

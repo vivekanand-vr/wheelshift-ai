@@ -1,12 +1,12 @@
 """Collaborative filtering similarity engine (item-item, inquiry-based)"""
 import logging
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager
 
 from app.config import get_settings
-from app.models.vehicle_models import Car, CarModel, Inquiry, Motorcycle, MotorcycleModel
+from app.models.vehicle_models import AVAILABLE, Car, Inquiry, Motorcycle
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -32,7 +32,6 @@ class CollaborativeSimilarityService:
         self,
         car_id: int,
         limit: int = 10,
-        exclude_statuses: Optional[List[str]] = None,
     ) -> List[Dict]:
         """
         Find similar cars via item-item collaborative filtering.
@@ -41,9 +40,6 @@ class CollaborativeSimilarityService:
             List of similar cars with normalized scores and reasons,
             or empty list when insufficient interaction data exists.
         """
-        if exclude_statuses is None:
-            exclude_statuses = ["SOLD"]
-
         if not self._has_sufficient_data("car"):
             logger.info("Insufficient car interaction data for collaborative filtering")
             return []
@@ -61,13 +57,12 @@ class CollaborativeSimilarityService:
             return []
 
         scored = self._compute_scores(co_inquired, len(client_ids), "car")
-        return self._build_car_results(scored, limit, exclude_statuses)
+        return self._build_car_results(scored, limit)
 
     def find_similar_motorcycles(
         self,
         motorcycle_id: int,
         limit: int = 10,
-        exclude_statuses: Optional[List[str]] = None,
     ) -> List[Dict]:
         """
         Find similar motorcycles via item-item collaborative filtering.
@@ -76,9 +71,6 @@ class CollaborativeSimilarityService:
             List of similar motorcycles with normalized scores and reasons,
             or empty list when insufficient interaction data exists.
         """
-        if exclude_statuses is None:
-            exclude_statuses = ["SOLD"]
-
         if not self._has_sufficient_data("motorcycle"):
             logger.info("Insufficient motorcycle interaction data for collaborative filtering")
             return []
@@ -94,7 +86,7 @@ class CollaborativeSimilarityService:
             return []
 
         scored = self._compute_scores(co_inquired, len(client_ids), "motorcycle")
-        return self._build_motorcycle_results(scored, limit, exclude_statuses)
+        return self._build_motorcycle_results(scored, limit)
 
     # ------------------------------------------------------------------
     # Threshold check
@@ -165,16 +157,17 @@ class CollaborativeSimilarityService:
     def _get_co_inquired_cars(
         self, car_id: int, client_ids: List[int]
     ) -> List[Tuple[int, int]]:
-        """Return [(other_car_id, co_inquiry_count)] for clients who also viewed car_id."""
+        """Return [(other_car_id, co_inquiry_count)] of available cars these clients asked about."""
         rows = (
             self.db.query(
                 Inquiry.car_id,
                 func.count(Inquiry.client_id.distinct()).label("co_views"),
             )
+            .join(Car, Car.id == Inquiry.car_id)
             .filter(
                 Inquiry.client_id.in_(client_ids),
                 Inquiry.car_id != car_id,
-                Inquiry.car_id.isnot(None),
+                Car.status == AVAILABLE,
             )
             .group_by(Inquiry.car_id)
             .all()
@@ -184,16 +177,17 @@ class CollaborativeSimilarityService:
     def _get_co_inquired_motorcycles(
         self, motorcycle_id: int, client_ids: List[int]
     ) -> List[Tuple[int, int]]:
-        """Return [(other_motorcycle_id, co_inquiry_count)]."""
+        """Return [(other_motorcycle_id, co_inquiry_count)] of available motorcycles."""
         rows = (
             self.db.query(
                 Inquiry.motorcycle_id,
                 func.count(Inquiry.client_id.distinct()).label("co_views"),
             )
+            .join(Motorcycle, Motorcycle.id == Inquiry.motorcycle_id)
             .filter(
                 Inquiry.client_id.in_(client_ids),
                 Inquiry.motorcycle_id != motorcycle_id,
-                Inquiry.motorcycle_id.isnot(None),
+                Motorcycle.status == AVAILABLE,
             )
             .group_by(Inquiry.motorcycle_id)
             .all()
@@ -250,7 +244,7 @@ class CollaborativeSimilarityService:
             score = co_views / denominator if denominator > 0 else 0.0
             scored.append((vid, round(float(score), 4), co_views))
 
-        scored.sort(key=lambda x: x[1], reverse=True)
+        scored.sort(key=lambda x: (-x[1], x[0]))
         return scored
 
     # ------------------------------------------------------------------
@@ -261,17 +255,14 @@ class CollaborativeSimilarityService:
         self,
         scored: List[Tuple[int, float, int]],
         limit: int,
-        exclude_statuses: List[str],
     ) -> List[Dict]:
-        top_ids = [vid for vid, _, _ in scored[: limit * 2]]
+        top_ids = [vid for vid, _, _ in scored[:limit]]
 
         cars = (
             self.db.query(Car)
-            .join(CarModel, Car.car_model_id == CarModel.id)
-            .filter(
-                Car.id.in_(top_ids),
-                Car.status.notin_(exclude_statuses),
-            )
+            .join(Car.car_model)
+            .options(contains_eager(Car.car_model))
+            .filter(Car.id.in_(top_ids))
             .all()
         )
         car_map = {c.id: c for c in cars}
@@ -295,8 +286,6 @@ class CollaborativeSimilarityService:
                     },
                 }
             )
-            if len(results) >= limit:
-                break
 
         logger.info(f"Collaborative: {len(results)} similar cars found")
         return results
@@ -305,17 +294,14 @@ class CollaborativeSimilarityService:
         self,
         scored: List[Tuple[int, float, int]],
         limit: int,
-        exclude_statuses: List[str],
     ) -> List[Dict]:
-        top_ids = [vid for vid, _, _ in scored[: limit * 2]]
+        top_ids = [vid for vid, _, _ in scored[:limit]]
 
         motorcycles = (
             self.db.query(Motorcycle)
-            .join(MotorcycleModel, Motorcycle.motorcycle_model_id == MotorcycleModel.id)
-            .filter(
-                Motorcycle.id.in_(top_ids),
-                Motorcycle.status.notin_(exclude_statuses),
-            )
+            .join(Motorcycle.motorcycle_model)
+            .options(contains_eager(Motorcycle.motorcycle_model))
+            .filter(Motorcycle.id.in_(top_ids))
             .all()
         )
         moto_map = {m.id: m for m in motorcycles}
@@ -339,8 +325,6 @@ class CollaborativeSimilarityService:
                     },
                 }
             )
-            if len(results) >= limit:
-                break
 
         logger.info(f"Collaborative: {len(results)} similar motorcycles found")
         return results

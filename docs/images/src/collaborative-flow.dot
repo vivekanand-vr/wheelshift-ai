@@ -8,7 +8,7 @@ digraph "collaborative-flow" {
   cl   [label="1 · Clients who inquired about the source vehicle\nSELECT DISTINCT client_id", fillcolor="#dbeafe"];
   co   [label="2 · Other vehicles those clients inquired about\nCOUNT(DISTINCT client_id) = co_views", fillcolor="#dbeafe"];
   sc   [label="3 · Score each candidate\nco_views ÷ (source clients + candidate inquiries − co_views)", fillcolor="#dcfce7"];
-  res  [label="4 · Best limit × 2 → drop SOLD → keep limit", fillcolor="#dcfce7"];
+  res  [label="4 · AVAILABLE only → keep the best limit", fillcolor="#dcfce7"];
   out  [label="method = collaborative\ncached for 24 h", shape=note, fillcolor="#dcfce7"];
   fb   [label="Empty result\nthe endpoint falls back to content-based\n(method = content)", shape=note, fillcolor="#fff7ed", color="#c2410c"];
   in -> en; en -> thr [label="  true"]; en -> fb [label="  false"];

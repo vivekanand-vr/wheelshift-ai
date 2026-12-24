@@ -14,7 +14,7 @@ digraph "request-lifecycle" {
   e401 [label="401  Missing API key", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
   e403 [label="403  Invalid API key", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
   e422 [label="422  Validation error  (detail[])", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
-  e404 [label="404  Inquiry or vehicle not found\n(lead score, inventory health)", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
+  e404 [label="404  Inquiry or vehicle not found\n(not for lead batches)", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
   e500 [label="500  Database or engine error", shape=note, fillcolor="#fee2e2", color="#b91c1c"];
   req -> key;
   key -> match [label="  yes"];   key -> e401 [label="  no"];

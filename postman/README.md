@@ -4,10 +4,10 @@
 postman/
 ├── collections/
 │   ├── 01-health             3 requests    service info, health, OpenAPI
-│   ├── 02-similarity        17 requests    three engines × car / motorcycle, caching, validation, API key
-│   ├── 03-lead-scoring      11 requests    single, batch, validation, API key
-│   ├── 04-known-issues       2 requests    expected to FAIL, see below
-│   └── 05-inventory-health  12 requests    list, single vehicle, validation, API key
+│   ├── 02-similarity        18 requests    three engines × car / motorcycle, caching, validation, API key
+│   ├── 03-lead-scoring      12 requests    single, batch, validation, API key
+│   ├── 04-inventory-health  12 requests    list, single vehicle, validation, API key
+│   └── 05-cache              6 requests    invalidation, validation, API key
 └── environments/
     ├── wheelshift-ai-local          http://localhost:8000
     └── wheelshift-ai-production     template, fill in before use
@@ -42,7 +42,7 @@ Do not commit a real key. Put it in Postman's *current value*, or pass it on the
 ```bash
 npm install -g newman
 
-for c in 01-health 02-similarity 03-lead-scoring 05-inventory-health; do
+for c in 01-health 02-similarity 03-lead-scoring 04-inventory-health 05-cache; do
   newman run postman/collections/$c.postman_collection.json \
     -e postman/environments/wheelshift-ai-local.postman_environment.json \
     --env-var "apiKey=$API_KEY" || break
@@ -51,15 +51,4 @@ done
 
 All requests only read business data; the only side effect is cache entries in Redis.
 
-The "Cache" folder in `02-similarity` needs Redis and a `carId` with at least two similar cars in stock. `05-inventory-health` needs `carId` and `motorcycleId` to be in stock, not sold.
-
-## Known issues collection
-
-`04-known-issues` checks the *correct* behaviour for open reports in [`/issues`](../issues/README.md), so its `[issue NNN]` tests fail until the bug is fixed. Use it to confirm a fix, and do not use it as a CI gate.
-
-| Request | Report |
-|---|---|
-| Unknown vehicle is 404 | [014](../issues/014-unknown-vehicle-returns-200.md) |
-| Duplicate ids are scored once | [021](../issues/021-batch-order-and-duplicates.md) |
-
-One check for 021 fails only when the score is already cached.
+The "Cache" folder in `02-similarity` needs Redis and a `carId` with at least two similar cars in stock. The OpenAPI request in `01-health` works only when the service runs with `ENV=development`. `04-inventory-health` needs `carId` and `motorcycleId` to be in stock, not sold.

@@ -1,7 +1,7 @@
 {
   "info": {
-    "_postman_id": "6cd1dffe-4dc4-5620-ac41-7485dfdd7e9e",
-    "name": "AI 05 - Inventory health",
+    "_postman_id": "e0b35a4e-7112-53fc-b76f-8961cae49882",
+    "name": "AI 04 - Inventory health",
     "description": "Health of vehicles in stock: list, single vehicle, validation and API-key checks.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

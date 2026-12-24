@@ -1,14 +1,11 @@
 """Unit tests for the lead scoring service"""
 from datetime import datetime, timedelta, timezone
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
 from app.services.lead_scoring import (
     LeadScoringService,
-    SignalBreakdown,
-    _INQUIRY_TYPE_POINTS,
-    _RESERVATION_STATUS_POINTS,
 )
 
 
@@ -148,101 +145,78 @@ def test_signal_inquiry_type_backend_spellings(inquiry_type, points):
 # ── Signal 3: Reservation status ─────────────────────────────────────────────
 
 
-def _db_with_reservations(statuses):
-    db = MagicMock()
-    query_mock = db.query.return_value
-    filter_mock = query_mock.filter.return_value
-    filter_mock.all.return_value = [(s,) for s in statuses]
-    return db
-
-
 def test_signal_reservation_confirmed():
-    db = _db_with_reservations(["CONFIRMED"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 15
+    svc = _make_service()
+    assert svc._signal_reservation(["CONFIRMED"]) == 15
 
 
 def test_signal_reservation_fulfilled():
-    db = _db_with_reservations(["FULFILLED"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 15
+    svc = _make_service()
+    assert svc._signal_reservation(["FULFILLED"]) == 15
 
 
 def test_signal_reservation_pending():
-    db = _db_with_reservations(["PENDING"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 10
+    svc = _make_service()
+    assert svc._signal_reservation(["PENDING"]) == 10
 
 
 def test_signal_reservation_expired():
-    db = _db_with_reservations(["EXPIRED"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 6
+    svc = _make_service()
+    assert svc._signal_reservation(["EXPIRED"]) == 6
 
 
 def test_signal_reservation_cancelled():
-    db = _db_with_reservations(["CANCELLED"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 6
+    svc = _make_service()
+    assert svc._signal_reservation(["CANCELLED"]) == 6
 
 
 def test_signal_reservation_no_history():
-    db = _db_with_reservations([])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 0
+    svc = _make_service()
+    assert svc._signal_reservation([]) == 0
 
 
 def test_signal_reservation_picks_highest_status():
     """When a client has multiple reservations, the best score wins."""
-    db = _db_with_reservations(["EXPIRED", "CONFIRMED", "CANCELLED"])
-    svc = _make_service(db)
-    assert svc._signal_reservation(client_id=1) == 15
+    svc = _make_service()
+    assert svc._signal_reservation(["EXPIRED", "CONFIRMED", "CANCELLED"]) == 15
 
 
 # ── Signal 4: Inquiry frequency ───────────────────────────────────────────────
 
 
-def _db_with_inquiry_count(count: int):
-    db = MagicMock()
-    query_mock = db.query.return_value
-    filter_mock = query_mock.filter.return_value
-    filter_mock.scalar.return_value = count
-    return db
-
-
 def test_signal_inquiry_frequency_five_or_more():
-    svc = _make_service(_db_with_inquiry_count(5))
-    assert svc._signal_inquiry_frequency(client_id=1) == 15
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(5) == 15
 
 
 def test_signal_inquiry_frequency_six():
-    svc = _make_service(_db_with_inquiry_count(6))
-    assert svc._signal_inquiry_frequency(client_id=1) == 15
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(6) == 15
 
 
 def test_signal_inquiry_frequency_four():
-    svc = _make_service(_db_with_inquiry_count(4))
-    assert svc._signal_inquiry_frequency(client_id=1) == 10
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(4) == 10
 
 
 def test_signal_inquiry_frequency_three():
-    svc = _make_service(_db_with_inquiry_count(3))
-    assert svc._signal_inquiry_frequency(client_id=1) == 10
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(3) == 10
 
 
 def test_signal_inquiry_frequency_two():
-    svc = _make_service(_db_with_inquiry_count(2))
-    assert svc._signal_inquiry_frequency(client_id=1) == 6
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(2) == 6
 
 
 def test_signal_inquiry_frequency_one():
-    svc = _make_service(_db_with_inquiry_count(1))
-    assert svc._signal_inquiry_frequency(client_id=1) == 3
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(1) == 3
 
 
 def test_signal_inquiry_frequency_zero_treated_as_one():
-    svc = _make_service(_db_with_inquiry_count(0))
-    assert svc._signal_inquiry_frequency(client_id=1) == 3
+    svc = _make_service()
+    assert svc._signal_inquiry_frequency(0) == 3
 
 
 # ── Signal 5: Response engagement ────────────────────────────────────────────
@@ -303,6 +277,28 @@ def test_signal_response_engagement_capped_at_ten():
     )
     svc = _make_service()
     assert svc._signal_response_engagement(inq) <= 10
+
+
+def test_signal_response_before_inquiry_is_ignored():
+    now = datetime(2026, 1, 1, 10, 0, 0)
+    inq = _make_inquiry(created_at=now, response_date=now - timedelta(days=5))
+    assert _make_service()._signal_response_engagement(inq) == 0
+
+
+# ── Weights ───────────────────────────────────────────────────────────────────
+
+
+def test_weights_scale_every_tier(monkeypatch):
+    for name, weight in (("purchase_history", 40), ("inquiry_type", 10), ("reservation", 20),
+                         ("inquiry_frequency", 10), ("response_engage", 20), ("price_band", 0)):
+        monkeypatch.setattr(f"app.services.lead_scoring.settings.ls_weight_{name}", weight)
+    svc = _make_service()
+    assert [svc._signal_purchase_history(_make_client(n)) for n in (0, 1, 2, 3)] == [0, 20, 29, 40]
+    assert svc._signal_inquiry_type(_make_inquiry(inquiry_type="TEST_DRIVE")) == 10
+    assert svc._signal_reservation(["CONFIRMED"]) == 20
+    assert svc._signal_inquiry_frequency(5) == 10
+    assert svc._signal_response_engagement(_make_inquiry(status="RESPONDED")) == 10
+    assert svc._signal_price_band(2_000_000) == 0
 
 
 # ── Signal 6: Vehicle price band ─────────────────────────────────────────────
@@ -372,99 +368,7 @@ def test_label_boundary_warm_cold():
     assert LeadScoringService._label(39) == "Cold"
 
 
-# ── score_inquiry integration tests (mock DB) ─────────────────────────────────
-
-
-def _build_db_for_full_score(
-    inquiry,
-    client,
-    reservation_statuses=None,
-    recent_inquiry_count=1,
-    car_selling_price=None,
-):
-    """Build a mock DB that returns consistent data for all service queries."""
-    db = MagicMock()
-
-    def query_side_effect(model):
-        from app.models.vehicle_models import Car, Inquiry, Motorcycle
-        from app.models.lead_models import Client, Reservation
-
-        mock_q = MagicMock()
-        if model is Inquiry:
-            filter_mock = MagicMock()
-            filter_mock.first.return_value = inquiry
-            # frequency count path
-            filter_mock2 = MagicMock()
-            filter_mock2.scalar.return_value = recent_inquiry_count
-            mock_q.filter.side_effect = [filter_mock, filter_mock2]
-        elif model is Client:
-            filter_mock = MagicMock()
-            filter_mock.first.return_value = client
-            mock_q.filter.return_value = filter_mock
-        elif model is Reservation:
-            rows = [(s,) for s in (reservation_statuses or [])]
-            filter_mock = MagicMock()
-            filter_mock.all.return_value = rows
-            mock_q.filter.return_value = filter_mock
-        elif model is Car:
-            row = (car_selling_price,) if car_selling_price is not None else None
-            filter_mock = MagicMock()
-            filter_mock.first.return_value = row
-            mock_q.filter.return_value = filter_mock
-        elif model is Motorcycle:
-            filter_mock = MagicMock()
-            filter_mock.first.return_value = None
-            mock_q.filter.return_value = filter_mock
-        else:
-            mock_q.filter.return_value = MagicMock()
-        return mock_q
-
-    db.query.side_effect = query_side_effect
-    return db
-
-
-def test_score_inquiry_not_found_returns_none():
-    db = MagicMock()
-    db.query.return_value.filter.return_value.first.return_value = None
-    svc = _make_service(db)
-    assert svc.score_inquiry(999) is None
-
-
-def test_score_inquiry_score_is_within_bounds():
-    """
-    Full end-to-end score_inquiry call (signals patched individually so the
-    test does not have to replicate SQLAlchemy query dispatch internals).
-    Max possible score is 100; result must honour that contract.
-    """
-    inq = _make_inquiry(
-        inquiry_type="TEST_DRIVE",
-        status="RESPONDED",
-        created_at=datetime(2026, 1, 1, 10, 0),
-        response_date=datetime(2026, 1, 1, 10, 30),
-        vehicle_type="CAR",
-        car_id=5,
-    )
-    client = _make_client(purchase_count=3)
-
-    db = MagicMock()
-    # score_inquiry fetches inquiry then client via .filter().first()
-    db.query.return_value.filter.return_value.first.side_effect = [inq, client]
-
-    svc = _make_service(db)
-
-    # Patch all DB-dependent signals so the test is self-contained
-    with (
-        patch.object(svc, "_signal_reservation", return_value=15),
-        patch.object(svc, "_signal_inquiry_frequency", return_value=15),
-        patch.object(svc, "_get_vehicle_price", return_value=2_000_000),
-    ):
-        result = svc.score_inquiry(inq.id)
-
-    assert result is not None
-    assert 0 <= result.score <= 100
-    assert result.priority in ("Hot", "Warm", "Cold")
-    # With all signals at max this should be Hot
-    assert result.priority == "Hot"
+# ── score_batch ───────────────────────────────────────────────────────────────
 
 
 def test_score_batch_empty_returns_empty():

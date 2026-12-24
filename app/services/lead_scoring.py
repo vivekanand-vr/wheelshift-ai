@@ -3,7 +3,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -14,6 +14,11 @@ from app.models.vehicle_models import Car, Inquiry, Motorcycle
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+def _scaled(points: int, default_max: int, weight: int) -> int:
+    """Scale points defined for the default weight of a signal to its configured weight."""
+    return round(points * weight / default_max)
+
 
 # ── Lookup tables ────────────────────────────────────────────────────────────
 
@@ -87,23 +92,17 @@ class LeadScoringService:
         Returns:
             LeadScoreResult, or None if the inquiry or its client is not found.
         """
-        inquiry = self.db.query(Inquiry).filter(Inquiry.id == inquiry_id).first()
-        if inquiry is None:
+        results, _ = self.score_batch([inquiry_id])
+        if not results:
             logger.warning(f"Inquiry {inquiry_id} not found")
             return None
-
-        client = self.db.query(Client).filter(Client.id == inquiry.client_id).first()
-        if client is None:
-            logger.warning(f"Client {inquiry.client_id} not found for inquiry {inquiry_id}")
-            return None
-
-        return self._compute(inquiry, client)
+        return results[0]
 
     def score_batch(
         self, inquiry_ids: List[int]
     ) -> Tuple[List[LeadScoreResult], List[int]]:
         """
-        Score a list of inquiries efficiently (no N+1 queries for the main loads).
+        Score a list of inquiries. The number of queries does not depend on the list size.
 
         Returns:
             (results, failed_ids)
@@ -133,6 +132,13 @@ class LeadScoringService:
         )
         client_map: Dict[int, Client] = {c.id: c for c in clients}
 
+        reservations = self._load_reservation_statuses(unique_client_ids)
+        inquiry_counts = self._load_inquiry_counts(unique_client_ids)
+        car_prices = self._load_prices(Car, {i.car_id for i in inquiry_map.values()})
+        motorcycle_prices = self._load_prices(
+            Motorcycle, {i.motorcycle_id for i in inquiry_map.values()}
+        )
+
         results: List[LeadScoreResult] = []
         for iid, inquiry in inquiry_map.items():
             client = client_map.get(inquiry.client_id)
@@ -140,20 +146,78 @@ class LeadScoringService:
                 logger.warning(f"Client {inquiry.client_id} missing for inquiry {iid}")
                 failed_ids.append(iid)
                 continue
-            results.append(self._compute(inquiry, client))
+
+            vehicle_type = (inquiry.vehicle_type or "").upper()
+            price = None
+            if vehicle_type == "CAR":
+                price = car_prices.get(inquiry.car_id)
+            elif vehicle_type == "MOTORCYCLE":
+                price = motorcycle_prices.get(inquiry.motorcycle_id)
+
+            results.append(self._compute(
+                inquiry,
+                client,
+                reservations.get(client.id, []),
+                inquiry_counts.get(client.id, 0),
+                price,
+            ))
 
         return results, failed_ids
 
+    # ── Bulk loading ──────────────────────────────────────────────────────────
+
+    def _load_reservation_statuses(self, client_ids: List[int]) -> Dict[int, List[str]]:
+        """Statuses of all reservations each client has ever had."""
+        rows = (
+            self.db.query(Reservation.client_id, Reservation.status)
+            .filter(Reservation.client_id.in_(client_ids))
+            .distinct()
+            .all()
+        )
+        statuses: Dict[int, List[str]] = {}
+        for client_id, status in rows:
+            statuses.setdefault(client_id, []).append(status)
+        return statuses
+
+    def _load_inquiry_counts(self, client_ids: List[int]) -> Dict[int, int]:
+        """Number of inquiries per client in the trailing window."""
+        window_start = datetime.now(tz=timezone.utc) - timedelta(
+            days=settings.ls_frequency_window_days
+        )
+        rows = (
+            self.db.query(Inquiry.client_id, func.count(Inquiry.id))
+            .filter(
+                Inquiry.client_id.in_(client_ids),
+                Inquiry.created_at >= window_start,
+            )
+            .group_by(Inquiry.client_id)
+            .all()
+        )
+        return {row[0]: row[1] for row in rows}
+
+    def _load_prices(self, entity, vehicle_ids: Set[Optional[int]]) -> Dict[int, float]:
+        """Selling price per vehicle; vehicles without a price are left out."""
+        ids = [vid for vid in vehicle_ids if vid is not None]
+        if not ids:
+            return {}
+        rows = self.db.query(entity.id, entity.selling_price).filter(entity.id.in_(ids)).all()
+        return {row[0]: float(row[1]) for row in rows if row[1] is not None}
+
     # ── Core computation ──────────────────────────────────────────────────────
 
-    def _compute(self, inquiry: Inquiry, client: Client) -> LeadScoreResult:
-        vehicle_price = self._get_vehicle_price(inquiry)
-
+    def _compute(
+        self,
+        inquiry: Inquiry,
+        client: Client,
+        reservation_statuses: List[str],
+        inquiry_count: int,
+        vehicle_price: Optional[float],
+    ) -> LeadScoreResult:
         breakdown = SignalBreakdown(
             purchasing_history=self._signal_purchase_history(client),
             inquiry_type=self._signal_inquiry_type(inquiry),
-            reservation_status=self._signal_reservation(inquiry.client_id),
-            inquiry_frequency=self._signal_inquiry_frequency(inquiry.client_id),
+            reservation_status=self._signal_reservation(reservation_statuses),
+            inquiry_frequency=self._signal_inquiry_frequency(inquiry_count),
             response_engagement=self._signal_response_engagement(inquiry),
             vehicle_price_band=self._signal_price_band(vehicle_price),
         )
@@ -185,13 +249,8 @@ class LeadScoringService:
         Uses client.total_purchases maintained by the backend on each sale.
         """
         count = client.total_purchases or 0
-        if count >= 3:
-            return settings.ls_weight_purchase_history  # 30
-        if count == 2:
-            return 22
-        if count == 1:
-            return 15
-        return 0
+        points = 30 if count >= 3 else 22 if count == 2 else 15 if count == 1 else 0
+        return _scaled(points, 30, settings.ls_weight_purchase_history)
 
     def _signal_inquiry_type(self, inquiry: Inquiry) -> int:
         """
@@ -202,51 +261,27 @@ class LeadScoringService:
         key = re.sub(r"[^A-Z0-9]+", "_", (inquiry.inquiry_type or "").upper()).strip("_")
         if key and key not in _INQUIRY_TYPE_POINTS:
             logger.info(f"Unknown inquiry type {key!r} for inquiry {inquiry.id}")
-        return _INQUIRY_TYPE_POINTS.get(key, 3)
+        return _scaled(_INQUIRY_TYPE_POINTS.get(key, 3), 20, settings.ls_weight_inquiry_type)
 
-    def _signal_reservation(self, client_id: int) -> int:
+    def _signal_reservation(self, statuses: List[str]) -> int:
         """
         Signal 3 — Reservation status (max 15 pts).
         Takes the highest points from all reservations the client has ever had.
         """
-        rows = (
-            self.db.query(Reservation.status)
-            .filter(Reservation.client_id == client_id)
-            .all()
+        best = max(
+            (_RESERVATION_STATUS_POINTS.get((status or "").upper(), 0) for status in statuses),
+            default=0,
         )
-        if not rows:
-            return 0
-        best = 0
-        for (status,) in rows:
-            pts = _RESERVATION_STATUS_POINTS.get((status or "").upper(), 0)
-            if pts > best:
-                best = pts
-        return best
+        return _scaled(best, 15, settings.ls_weight_reservation)
 
-    def _signal_inquiry_frequency(self, client_id: int) -> int:
+    def _signal_inquiry_frequency(self, count: int) -> int:
         """
         Signal 4 — Recent inquiry frequency (max 15 pts).
         Counts all inquiries the client made in the trailing window.
         """
-        window_start = datetime.now(tz=timezone.utc) - timedelta(
-            days=settings.ls_frequency_window_days
-        )
-        count = (
-            self.db.query(func.count(Inquiry.id))
-            .filter(
-                Inquiry.client_id == client_id,
-                Inquiry.created_at >= window_start,
-            )
-            .scalar()
-        ) or 0
-
-        if count >= 5:
-            return settings.ls_weight_inquiry_frequency  # 15
-        if count >= 3:
-            return 10
-        if count == 2:
-            return 6
-        return 3  # at least 1 (the current inquiry counts)
+        # At least 3: the current inquiry counts
+        points = 15 if count >= 5 else 10 if count >= 3 else 6 if count == 2 else 3
+        return _scaled(points, 15, settings.ls_weight_inquiry_frequency)
 
     def _signal_response_engagement(self, inquiry: Inquiry) -> int:
         """
@@ -269,10 +304,10 @@ class LeadScoringService:
             hours_elapsed = (response_dt - created_dt).total_seconds() / 3600
             if 0 <= hours_elapsed < 2:
                 pts += 5
-            elif hours_elapsed < 24:
+            elif 2 <= hours_elapsed < 24:
                 pts += 3
 
-        return min(pts, 10)
+        return _scaled(pts, 10, settings.ls_weight_response_engage)
 
     def _signal_price_band(self, selling_price: Optional[float]) -> int:
         """
@@ -281,36 +316,18 @@ class LeadScoringService:
         Prices are in INR.
         """
         if selling_price is None:
-            return 2
-        price = float(selling_price)
-        if price > 1_500_000:
-            return settings.ls_weight_price_band  # 10
-        if price >= 800_000:
-            return 7
-        if price >= 400_000:
-            return 5
-        return 3
+            points = 2
+        elif selling_price > 1_500_000:
+            points = 10
+        elif selling_price >= 800_000:
+            points = 7
+        elif selling_price >= 400_000:
+            points = 5
+        else:
+            points = 3
+        return _scaled(points, 10, settings.ls_weight_price_band)
 
     # ── Helpers ───────────────────────────────────────────────────────────────
-
-    def _get_vehicle_price(self, inquiry: Inquiry) -> Optional[float]:
-        """Return selling_price of the vehicle linked to the inquiry, or None."""
-        vtype = (inquiry.vehicle_type or "").upper()
-        if vtype == "CAR" and inquiry.car_id:
-            row = (
-                self.db.query(Car.selling_price)
-                .filter(Car.id == inquiry.car_id)
-                .first()
-            )
-            return float(row[0]) if row and row[0] is not None else None
-        if vtype == "MOTORCYCLE" and inquiry.motorcycle_id:
-            row = (
-                self.db.query(Motorcycle.selling_price)
-                .filter(Motorcycle.id == inquiry.motorcycle_id)
-                .first()
-            )
-            return float(row[0]) if row and row[0] is not None else None
-        return None
 
     @staticmethod
     def _label(score: int) -> str:

@@ -3,7 +3,6 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
@@ -53,19 +52,10 @@ app = FastAPI(
     description="AI-powered vehicle similarity and recommendation engine",
     version="0.1.0",
     lifespan=lifespan,
+    openapi_url="/openapi.json" if settings.env == "development" else None,
     docs_url="/docs" if settings.env == "development" else None,
     redoc_url="/redoc" if settings.env == "development" else None,
 )
-
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"] if settings.env == "development" else [],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 
 @app.get("/", tags=["Root"])
 async def root():
@@ -79,7 +69,7 @@ async def root():
 
 
 @app.get("/health", tags=["Health"])
-async def health_check():
+def health_check():
     """
     Health check endpoint
     
@@ -97,16 +87,8 @@ async def health_check():
         "version": "0.1.0",
         "environment": settings.env,
         "checks": {
-            "database": {
-                "status": "up" if db_healthy else "down",
-                "host": settings.db_host,
-                "port": settings.db_port,
-            },
-            "redis": {
-                "status": "up" if redis_healthy else "down",
-                "host": settings.redis_host,
-                "port": settings.redis_port,
-            },
+            "database": {"status": "up" if db_healthy else "down"},
+            "redis": {"status": "up" if redis_healthy else "down"},
             "collaborative_filtering": {
                 "status": "enabled" if settings.enable_collaborative_filtering else "disabled"
             }
@@ -135,7 +117,7 @@ async def global_exception_handler(request, exc):
 
 
 # Import and include routers
-from app.api.v1 import inventory_health, lead_scoring, similarity
+from app.api.v1 import cache, inventory_health, lead_scoring, similarity
 from app.security import verify_api_key
 from fastapi import Depends
 
@@ -157,5 +139,12 @@ app.include_router(
     inventory_health.router,
     prefix="/api/ai",
     tags=["Inventory Health"],
+    dependencies=[Depends(verify_api_key)],
+)
+
+app.include_router(
+    cache.router,
+    prefix="/api/ai",
+    tags=["Cache"],
     dependencies=[Depends(verify_api_key)],
 )

@@ -9,29 +9,19 @@ services:
     container_name: wheelshift-ai
     ports:
       - "8000:8000"
-    environment:
-      - ENV=development
+    env_file: .env
+    environment:  # addresses inside the Docker network; these override .env
       - DB_HOST=mysql
       - DB_PORT=3306
-      - DB_USER=${DB_USER:-wheelshift_ai}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - DB_NAME=${DB_NAME:-wheelshift_db}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - REDIS_DB=${REDIS_DB:-1}
-      - API_KEY=${API_KEY}
-      - LOG_LEVEL=INFO
+    # Restart when a file in ./app changes
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ./app:/app/app:ro  # Read-only mount for development
     networks:
       - wheelshift-network
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
 
 networks:
   wheelshift-network:

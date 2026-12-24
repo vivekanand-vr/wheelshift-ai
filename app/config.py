@@ -1,8 +1,11 @@
 """Application configuration management"""
 from functools import lru_cache
 from typing import Optional
+from urllib.parse import quote
 
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
@@ -37,14 +40,11 @@ class Settings(BaseSettings):
     min_clients_threshold: int = 10
     
     # Caching Configuration
-    cache_ttl_ondemand: int = 1800  # 30 minutes
-    cache_ttl_precomputed: int = 86400  # 24 hours
-    feature_vector_cache_ttl: int = 3600  # 1 hour
+    cache_ttl_ondemand: int = 1800  # 30 minutes, content and hybrid results
+    cache_ttl_precomputed: int = 86400  # 24 hours, collaborative results
     
     # Similarity Configuration
-    default_similarity_limit: int = 10
     price_band_percentage: float = 0.15
-    top_vehicles_precompute: int = 100
     
     # Feature Weights
     weight_price: float = 0.25
@@ -53,19 +53,19 @@ class Settings(BaseSettings):
     weight_year: float = 0.15
     weight_mileage: float = 0.10
     weight_fuel_type: float = 0.10
-    weight_text_similarity: float = 0.05
+    weight_transmission: float = 0.05
     
     # Hybrid Model Weights
     content_based_weight: float = 0.6
     collaborative_weight: float = 0.4
 
     # Lead Scoring — signal weights (points, must sum to 100)
-    ls_weight_purchase_history: int = 30
-    ls_weight_inquiry_type: int = 20
-    ls_weight_reservation: int = 15
-    ls_weight_inquiry_frequency: int = 15
-    ls_weight_response_engage: int = 10
-    ls_weight_price_band: int = 10
+    ls_weight_purchase_history: int = Field(30, ge=0)
+    ls_weight_inquiry_type: int = Field(20, ge=0)
+    ls_weight_reservation: int = Field(15, ge=0)
+    ls_weight_inquiry_frequency: int = Field(15, ge=0)
+    ls_weight_response_engage: int = Field(10, ge=0)
+    ls_weight_price_band: int = Field(10, ge=0)
 
     # Lead Scoring — label thresholds
     ls_hot_threshold: int = 70
@@ -92,32 +92,41 @@ class Settings(BaseSettings):
     ih_min_comparables: int = 3
 
     # Internal service-to-service authentication
-    # Required in production. If unset in development, auth is skipped with a warning.
+    # Required in every environment: the service does not start without it.
     api_key: str
 
     # Logging
     log_level: str = "INFO"
     log_format: str = "json"
     
-    # Celery Configuration
-    celery_broker_url: str = "redis://localhost:6379/2"
-    celery_result_backend: str = "redis://localhost:6379/2"
-    celery_task_track_started: bool = True
-    celery_task_time_limit: int = 1800
+    @model_validator(mode="after")
+    def check_lead_score_weights(self) -> "Settings":
+        total = (
+            self.ls_weight_purchase_history + self.ls_weight_inquiry_type
+            + self.ls_weight_reservation + self.ls_weight_inquiry_frequency
+            + self.ls_weight_response_engage + self.ls_weight_price_band
+        )
+        if total != 100:
+            raise ValueError(f"The LS_WEIGHT_* settings must add up to 100, not {total}")
+        return self
     
     @property
-    def database_url(self) -> str:
-        """Construct database URL for SQLAlchemy"""
-        return (
-            f"mysql+pymysql://{self.db_user}:{self.db_password}"
-            f"@{self.db_host}:{self.db_port}/{self.db_name}"
-            f"?charset=utf8mb4"
+    def database_url(self) -> URL:
+        """Database URL for SQLAlchemy, with credentials escaped"""
+        return URL.create(
+            "mysql+pymysql",
+            username=self.db_user,
+            password=self.db_password,
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name,
+            query={"charset": "utf8mb4"},
         )
     
     @property
     def redis_url(self) -> str:
         """Construct Redis URL"""
-        auth = f":{self.redis_password}@" if self.redis_password else ""
+        auth = f":{quote(self.redis_password, safe='')}@" if self.redis_password else ""
         return f"redis://{auth}{self.redis_host}:{self.redis_port}/{self.redis_db}"
 
 

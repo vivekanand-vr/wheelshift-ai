@@ -36,10 +36,8 @@ B and C both share two clients with A. C ranks higher because it has fewer other
 
 ## Result
 
-`SOLD` vehicles are removed, and the reason reads `2 co-inquiries by similar clients`. Results are cached for 24 hours, because inquiry patterns change slowly.
+Only `AVAILABLE` vehicles are considered. The reason reads `2 co-inquiries by similar clients`. Results are cached for 24 hours, because inquiry patterns change slowly.
 
 ## Limitations
 
-- A vehicle sold after the result was cached can still appear ([019](../issues/019-cache-invalidation-gaps.md)).
-- The status filter runs after the best `limit × 2` are chosen, so fewer than `limit` results are possible ([013](../issues/013-unavailable-vehicles-recommended.md)).
 - Cars and motorcycles are never mixed.

@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Medium | Security | Open | `app/api/v1/similarity.py:63-68, 126-134, 182-190`; `app/main.py:50-67, 94-114` |
+| Medium | Security | Open | `app/api/v1/similarity.py`, in each `except Exception` block; `app/main.py:50-67, 101-121` |
 
 ## Problem
 

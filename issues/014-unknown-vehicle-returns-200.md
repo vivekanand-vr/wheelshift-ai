@@ -6,12 +6,12 @@
 
 ## Problem
 
-Lead scoring returns 404 for an unknown inquiry, but similarity returns `200` with no suggestions and `method: "hybrid"`, and stores that in Redis. Callers cannot tell "no similar vehicles" from "no such vehicle". If the vehicle is created within 30 minutes, the content endpoint can keep returning the empty result.
+Lead scoring returns 404 for an unknown inquiry, but similarity returns `200` with no suggestions and `method: "hybrid"`. Callers cannot tell "no similar vehicles" from "no such vehicle".
 
 ## Reproduced
 
-`vehicleId=99999` → `200 {"suggestions": [], "method": "hybrid"}`, and the key `similarity:car:99999:v1` is created.
+`vehicleId=99999` → `200 {"suggestions": [], "method": "hybrid"}`.
 
 ## Suggested fix
 
-Return 404 when the source vehicle does not exist, and do not cache empty results (or use a short TTL). The backend already treats 4xx as "unavailable".
+Return 404 when the source vehicle does not exist. The backend already treats 4xx as "unavailable".

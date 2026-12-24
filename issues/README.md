@@ -1,19 +1,13 @@
 # Known issues
 
-Findings from a full review of the service in December 2026: 11 high, 8 medium, 6 low. No application code was changed; these files describe the problems and suggest fixes.
+Open findings from a full review of the service in December 2026: 5 high, 8 medium, 6 low. Reports are deleted once fixed, and numbers are not reused; 001–006 are fixed.
 
-**How they were checked.** The unmodified application was run against SQLite and an in-memory Redis with sample data. Reports with a *Reproduced* or *Measured* section were confirmed that way. Reports with an *Evidence* section were confirmed by reading the configuration only. MySQL-specific behaviour and the Docker image were not tested.
+**How they were checked.** The application as reviewed was run against SQLite and an in-memory Redis with sample data. Reports with a *Reproduced* or *Measured* section were confirmed that way. Reports with an *Evidence* section were confirmed by reading the configuration only. MySQL-specific behaviour and the Docker image were not tested.
 
 **Severity.** High: wrong or missing results in normal use, or a broken deployment. Medium: wrong in some cases, a security weakness or a scaling limit. Low: minor or cosmetic.
 
 | # | Issue | Severity | Area |
 |---|---|---|---|
-| 001 | [Similarity returns 500 when body type or fuel type is NULL](001-null-body-type-crashes-similarity.md) | High | Similarity engine |
-| 002 | [Nearly identical vehicles can return 500 because the score exceeds 1](002-score-above-one-returns-500.md) | High | Similarity engine |
-| 003 | [The hybrid endpoint never uses its cached results](003-hybrid-results-never-served-from-cache.md) | High | Caching |
-| 004 | [`limit` is ignored when a result comes from the cache](004-limit-missing-from-cache-key.md) | High | Caching |
-| 005 | [Most real inquiry types are scored as "unknown"](005-inquiry-type-vocabulary-mismatch.md) | High | Lead scoring |
-| 006 | [A fulfilled reservation scores lower than a cancelled one](006-fulfilled-reservations-score-zero.md) | High | Lead scoring |
 | 007 | [Content scores barely distinguish vehicles](007-content-similarity-does-not-rank-well.md) | High | Similarity engine |
 | 008 | [Requests block each other: synchronous I/O inside `async` handlers](008-blocking-io-in-async-handlers.md) | High | Performance |
 | 009 | [The container health check can never succeed](009-docker-healthcheck-always-fails.md) | High | Deployment |
@@ -36,10 +30,8 @@ Findings from a full review of the service in December 2026: 11 high, 8 medium, 
 
 ## Suggested order
 
-1. **Stop the failures:** 001, 002, 009, 010, 011. All are small changes.
-2. **Make caching correct:** 003 and 004 together, then 019.
-3. **Correct the lead scores:** 005 and 006, after agreeing the values with the backend.
-4. **Throughput:** 008, then 012.
-5. **Ranking quality:** 007 and 013. These change visible results, so review them with the business.
+1. **Repair the deployment:** 009, 010, 011. All are small changes.
+2. **Throughput:** 008, then 012.
+3. **Ranking quality:** 007 and 013. These change visible results, so review them with the business.
 
-The Postman collection `04-known-issues` asserts the correct behaviour for 003, 004, 014 and 021. When an issue is fixed, update its status here and move the check to the regular collection.
+The Postman collection `04-known-issues` asserts the correct behaviour for 014 and 021. When an issue is fixed, delete its file and its row here, and move the check to the regular collection.

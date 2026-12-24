@@ -28,7 +28,7 @@ redis_client = redis.Redis(connection_pool=pool, decode_responses=True)
 class CacheService:
     """Redis cache service for similarity results"""
     
-    CACHE_VERSION = "v1"
+    CACHE_VERSION = "v2"  # v2: lists hold the maximum number of results
     
     @staticmethod
     def _make_key(vehicle_type: str, vehicle_id: int, cache_type: str = "similarity") -> str:
@@ -115,6 +115,27 @@ class CacheService:
             return False
 
     @staticmethod
+    def get_hybrid_similarity(vehicle_type: str, vehicle_id: int) -> Optional[dict]:
+        """Get cached hybrid results (30 min TTL key, separate from content results)"""
+        try:
+            cached = redis_client.get(CacheService._make_key(vehicle_type, vehicle_id, "similarity:hybrid"))
+            return json.loads(cached) if cached else None
+        except Exception as e:
+            logger.error(f"Error getting hybrid cache for {vehicle_type}:{vehicle_id}: {e}")
+            return None
+
+    @staticmethod
+    def set_hybrid_similarity(vehicle_type: str, vehicle_id: int, data: dict) -> bool:
+        """Cache hybrid results"""
+        try:
+            key = CacheService._make_key(vehicle_type, vehicle_id, "similarity:hybrid")
+            redis_client.setex(key, settings.cache_ttl_ondemand, json.dumps(data))
+            return True
+        except Exception as e:
+            logger.error(f"Error setting hybrid cache for {vehicle_type}:{vehicle_id}: {e}")
+            return False
+
+    @staticmethod
     def get_collaborative_similarity(vehicle_type: str, vehicle_id: int) -> Optional[dict]:
         """Get cached collaborative filtering results (24h TTL key)"""
         try:
@@ -188,7 +209,7 @@ class CacheService:
 
     # ── Lead Scoring ────────────────────────────────────────────────────────
 
-    LEAD_SCORE_VERSION = "v1"
+    LEAD_SCORE_VERSION = "v2"  # v2: new inquiry types and FULFILLED reservations
 
     @staticmethod
     def _lead_score_key(inquiry_id: int) -> str:

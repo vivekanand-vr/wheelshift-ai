@@ -53,8 +53,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -136,7 +135,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.8654,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.8467,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.7276,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.7185,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.5924,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    }\n  ],\n  \"method\": \"hybrid\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.8654,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.8468,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.7276,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.7185,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.5924,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    }\n  ],\n  \"method\": \"hybrid\",\n  \"cached\": false\n}"
             }
           ]
         },
@@ -164,8 +163,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -247,7 +245,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         }
@@ -280,8 +278,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -365,7 +362,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.9978334934114886,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.9904671052717627,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.9873603252755268,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    },\n    {\n      \"vehicleId\": 9,\n      \"score\": 0.9812371072222287,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2017,\n        \"price\": 1045000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.9752830281790008,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.9978,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.9905,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.9874,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    },\n    {\n      \"vehicleId\": 9,\n      \"score\": 0.9812,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2017,\n        \"price\": 1045000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.9753,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         },
@@ -393,8 +390,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -478,7 +474,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
             }
           ]
         }
@@ -511,8 +507,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -624,8 +619,7 @@
                   "  const s = json.suggestions.map(function (x) { return x.score; });",
                   "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
                   "});",
-                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
-                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "if (pm.request.url.query.has('limit')) {",
                   "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
                   "}"
                 ]
@@ -709,9 +703,162 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9998,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9997,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.6363,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Cache",
+      "item": [
+        {
+          "name": "Repeated request — cached",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const url = pm.variables.replaceIn(pm.request.url.toString());",
+                  "pm.sendRequest({ url: url, method: 'GET', header: { 'X-API-Key': pm.environment.get('apiKey') } }, function (e, r) {",
+                  "  pm.test('Second identical request has cached = true', function () { pm.expect(r.json().cached).to.eql(true); });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Needs Redis and at least one similar car."
+          },
+          "response": []
+        },
+        {
+          "name": "Changed limit, step 1 — limit 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('One suggestion', function () { pm.expect(json.suggestions.length).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{carId}}&type=car&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Needs a car with at least two similar cars in stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Changed limit, step 2 — limit 10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Cached result still honours the larger limit', function () { pm.expect(json.cached).to.eql(true); pm.expect(json.suggestions.length).to.be.above(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{carId}}&type=car&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Run directly after step 1."
+          },
+          "response": []
         }
       ]
     },

@@ -15,6 +15,8 @@ The Spring Boot backend is the only intended caller. Users never reach this serv
 
 The backend limits recommendations to 20 per request (default 5) and removes vehicles outside the user's location scope. In a batch, inquiries the user may not see are not sent to this service and are reported in `failedIds`.
 
+**Not connected yet:** the backend has no endpoint for [inventory health](INVENTORY_HEALTH.md). When it is added, apply the user's location scope there, because this service returns vehicles from all locations.
+
 ## Backend settings
 
 | Backend variable | Default | Set it to |
@@ -39,8 +41,7 @@ The backend turns every failure (timeout, 4xx, 5xx, connection refused) into a n
 |---|---|---|
 | Always unavailable, log shows 403 | Keys differ | Compare `API_KEY` with `AI_SERVICE_API_KEY` |
 | Always unavailable, connection refused | Wrong base URL | The table above |
-| Unavailable now and then, timeouts | Slow uncached requests | [003](../issues/003-hybrid-results-never-served-from-cache.md), [008](../issues/008-blocking-io-in-async-handlers.md), [012](../issues/012-one-query-per-candidate.md) |
-| Unavailable for certain vehicles, 500 | Data triggers a bug | [001](../issues/001-null-body-type-crashes-similarity.md), [002](../issues/002-score-above-one-returns-500.md) |
+| Unavailable now and then, timeouts | Slow uncached requests | [008](../issues/008-blocking-io-in-async-handlers.md), [012](../issues/012-one-query-per-candidate.md) |
 | `similaritiesAvailable: false`, no log entry | No similar vehicle in the price band | Call `/api/ai/vehicles/similar` directly |
 
 ## Contract to keep stable

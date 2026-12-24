@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Medium | Lead scoring | Open | `app/services/lead_scoring.py:175-283`; `app/config.py:62-68`; `app/schemas/responses.py:44-51` |
+| Medium | Lead scoring | Open | `app/services/lead_scoring.py:182-292`; `app/config.py:62-68`; `app/schemas/responses.py:44-51` |
 
 ## Problem
 

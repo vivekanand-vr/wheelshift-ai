@@ -13,7 +13,7 @@ hybrid = CONTENT_BASED_WEIGHT × content + COLLABORATIVE_WEIGHT × collaborative
        = 0.6 × content + 0.4 × collaborative
 ```
 
-A vehicle found by only one engine gets 0 for the other. Each engine is asked for `limit × 2` results, so a vehicle ranked just outside the top in one engine can still win through the other.
+A vehicle found by only one engine gets 0 for the other. The service always ranks the best 50 vehicles and returns the first `limit` of them. Each engine is asked for 100 results, so a vehicle ranked just outside the top in one engine can still win through the other.
 
 ### Example
 
@@ -44,5 +44,5 @@ Reasons from both engines are joined with ` + `, for example `same brand, simila
 
 ## Limitations
 
-- Results are recomputed on every call ([003](../issues/003-hybrid-results-never-served-from-cache.md)).
+- The first request for a vehicle is slow with many candidates ([012](../issues/012-one-query-per-candidate.md)). Repeated requests are served from the cache for 30 minutes.
 - Content scores are usually above 0.9 and collaborative scores much lower, so the content engine has more influence than 60 % ([007](../issues/007-content-similarity-does-not-rank-well.md)).

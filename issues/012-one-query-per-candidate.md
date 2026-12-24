@@ -2,7 +2,7 @@
 
 | Severity | Area | Status | Location |
 |---|---|---|---|
-| Medium | Performance | Open | `app/services/content_similarity.py:72-87, 152-167`; `app/services/lead_scoring.py:142-152` |
+| Medium | Performance | Open | `app/services/content_similarity.py:72-87, 152-167`; `app/services/lead_scoring.py:149-159` |
 
 ## Problem
 

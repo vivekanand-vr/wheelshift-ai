@@ -101,7 +101,7 @@ class ContentSimilarityService:
             
             similarities.append({
                 "vehicleId": candidate.id,
-                "score": float(similarity),
+                "score": self._to_score(similarity),
                 "reason": ", ".join(reasons),
                 "details": {
                     "make": candidate_features["raw"]["make"],
@@ -181,7 +181,7 @@ class ContentSimilarityService:
             
             similarities.append({
                 "vehicleId": candidate.id,
-                "score": float(similarity),
+                "score": self._to_score(similarity),
                 "reason": ", ".join(reasons),
                 "details": {
                     "make": candidate_features["raw"]["make"],
@@ -194,6 +194,11 @@ class ContentSimilarityService:
         # Sort and return top N
         similarities.sort(key=lambda x: x["score"], reverse=True)
         return similarities[:limit]
+    
+    @staticmethod
+    def _to_score(similarity: float) -> float:
+        """Clamp to 0-1 (rounding errors can push cosine similarity just above 1) and round."""
+        return round(min(max(float(similarity), 0.0), 1.0), 4)
     
     def _generate_reasons(
         self,
@@ -221,9 +226,9 @@ class ContentSimilarityService:
             reasons.append("nearby price")
         
         # Same body/vehicle type
-        if "body_type" in source_raw and source_raw["body_type"] == candidate_raw.get("body_type"):
+        if source_raw.get("body_type") and source_raw["body_type"] == candidate_raw.get("body_type"):
             reasons.append(f"same {source_raw['body_type'].lower()} type")
-        elif "vehicle_type" in source_raw and source_raw["vehicle_type"] == candidate_raw.get("vehicle_type"):
+        elif source_raw.get("vehicle_type") and source_raw["vehicle_type"] == candidate_raw.get("vehicle_type"):
             reasons.append(f"same {source_raw['vehicle_type'].lower()} type")
         
         # Similar year
@@ -234,7 +239,7 @@ class ContentSimilarityService:
             reasons.append("recent model")
         
         # Same fuel type
-        if source_raw["fuel_type"] == candidate_raw.get("fuel_type"):
+        if source_raw.get("fuel_type") and source_raw["fuel_type"] == candidate_raw.get("fuel_type"):
             reasons.append(f"{source_raw['fuel_type'].lower()} fuel")
         
         # Fallback reason if none matched

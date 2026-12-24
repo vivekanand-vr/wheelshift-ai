@@ -68,3 +68,49 @@ class LeadScoreBatchResponseSchema(BaseModel):
     totalScored: int
     failedIds: List[int] = Field(default_factory=list, description="Inquiry IDs not found in DB")
 
+
+
+# ── Inventory Health ─────────────────────────────────────────────────────────
+
+class HealthBreakdownSchema(BaseModel):
+    """Points per signal"""
+    age: int = Field(..., ge=0, le=50)
+    demand: int = Field(..., ge=0, le=30)
+    price: int = Field(..., ge=0, le=20)
+
+
+class InventoryHealthSchema(BaseModel):
+    """Health of one vehicle in stock"""
+    vehicleId: int
+    vehicleType: str
+    make: str
+    model: str
+    year: int
+    status: str
+    healthLabel: str = Field(..., pattern="^(HEALTHY|AT_RISK|STALE)$")
+    healthScore: int = Field(..., ge=0, le=100, description="Higher is healthier")
+    breakdown: HealthBreakdownSchema
+    daysInInventory: int
+    recentInquiries: int
+    sellingPrice: Optional[float] = None
+    marketPrice: Optional[float] = Field(None, description="Median price of comparable vehicles")
+    marketBasis: Optional[str] = Field(None, description="SALES, LISTINGS or null when there is too little data")
+    marketPositionDelta: Optional[float] = Field(None, description="Percent above (+) or below (-) marketPrice")
+    urgency: str = Field(..., pattern="^(LOW|MEDIUM|HIGH)$")
+    suggestedAction: str
+
+
+class HealthSummarySchema(BaseModel):
+    """Vehicles in stock per label"""
+    total: int
+    healthy: int
+    atRisk: int
+    stale: int
+
+
+class InventoryHealthListSchema(BaseModel):
+    """Inventory health list, worst first"""
+    vehicleType: str
+    summary: HealthSummarySchema = Field(..., description="Totals for the whole inventory, ignoring the label filter")
+    totalMatching: int = Field(..., description="Vehicles matching the label filter, before limit and offset")
+    vehicles: List[InventoryHealthSchema]

@@ -77,6 +77,20 @@ class Settings(BaseSettings):
     # Lead Scoring — cache TTL (short: inquiry state changes often)
     cache_ttl_lead_score: int = 900  # 15 minutes
 
+    # Inventory health — age limits in days (backend dashboards call 60+ days "aging")
+    ih_fresh_days: int = 30
+    ih_aging_days: int = 60
+    ih_stale_days: int = 90
+
+    # Inventory health — lowest score per label; below at-risk is STALE
+    ih_healthy_threshold: int = 60
+    ih_at_risk_threshold: int = 35
+
+    # Inventory health — demand and market-price windows
+    ih_demand_window_days: int = 30
+    ih_sales_window_days: int = 365
+    ih_min_comparables: int = 3
+
     # Internal service-to-service authentication
     # Required in production. If unset in development, auth is skipped with a warning.
     api_key: str

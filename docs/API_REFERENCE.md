@@ -12,7 +12,8 @@ Every path under `/api/ai` needs the header `X-API-Key: <API_KEY>`. The public p
 |---|---|---|
 | 401 | Header missing or empty | `{"detail": "Missing API key. Include X-API-Key header."}` |
 | 403 | Key does not match | `{"detail": "Invalid API key."}` |
-| 404 | Inquiry not found (single score only) | `{"detail": "Inquiry 999 not found."}` |
+| 404 | Inquiry not found (single score), or vehicle not found (inventory health) | `{"detail": "Inquiry 999 not found."}` |
+| 409 | Vehicle is sold or exported (inventory health) | `{"detail": "Car 30 is not in stock (SOLD)."}` |
 | 422 | Invalid parameter or body | `{"detail": [{"loc": ["query", "limit"], "msg": "…", "type": "…"}]}` |
 | 500 | Database or engine error | `{"detail": "…"}` or `{"error": "Internal server error", "detail": "…"}` |
 
@@ -63,7 +64,7 @@ curl -H "X-API-Key: $API_KEY" \
 | `method` | Which engine produced the result |
 | `cached` | `true` when served from Redis |
 
-An unknown vehicle returns 200 with an empty list ([014](../issues/014-unknown-vehicle-returns-200.md)). A cached result ignores a changed `limit` ([004](../issues/004-limit-missing-from-cache-key.md)).
+An unknown vehicle returns 200 with an empty list ([014](../issues/014-unknown-vehicle-returns-200.md)).
 
 ---
 
@@ -116,6 +117,66 @@ curl -X POST -H "X-API-Key: $API_KEY" -H "Content-Type: application/json" \
 ```
 
 The status is 200 even when some or all ids fail; check `failedIds`. Do not rely on the order of `results`, and send each id once ([021](../issues/021-batch-order-and-duplicates.md)).
+
+---
+
+## Inventory health
+
+See [Inventory health](INVENTORY_HEALTH.md) for how labels and actions are chosen.
+
+### One vehicle
+
+`GET /api/ai/inventory/health/{vehicleId}?type=car` (`type` is required: `car` or `motorcycle`)
+
+```bash
+curl -H "X-API-Key: $API_KEY" "http://localhost:8000/api/ai/inventory/health/1?type=car"
+```
+
+```json
+{
+  "vehicleId": 1,
+  "vehicleType": "car",
+  "make": "Hyundai",
+  "model": "Creta",
+  "year": 2021,
+  "status": "AVAILABLE",
+  "healthLabel": "STALE",
+  "healthScore": 0,
+  "breakdown": { "age": 0, "demand": 0, "price": 0 },
+  "daysInInventory": 120,
+  "recentInquiries": 0,
+  "sellingPrice": 1250000.0,
+  "marketPrice": 1000000.0,
+  "marketBasis": "SALES",
+  "marketPositionDelta": 25.0,
+  "urgency": "HIGH",
+  "suggestedAction": "Consider a price reduction of about 20% to match similar vehicles"
+}
+```
+
+`marketPrice`, `marketBasis` and `marketPositionDelta` are `null` when there are too few similar vehicles. `sellingPrice` is `null` when none is set.
+
+### Whole inventory
+
+`GET /api/ai/inventory/health?type=car` returns vehicles with the lowest score first.
+
+| Parameter | Type | Required | Rules |
+|---|---|---|---|
+| `type` | string | yes | `car` or `motorcycle` |
+| `label` | string | no | Only `HEALTHY`, `AT_RISK` or `STALE` |
+| `limit` | integer | no | 1–100, default 20 |
+| `offset` | integer | no | Results to skip, default 0 |
+
+```json
+{
+  "vehicleType": "car",
+  "summary": { "total": 42, "healthy": 25, "atRisk": 11, "stale": 6 },
+  "totalMatching": 42,
+  "vehicles": [ { "vehicleId": 1, "healthLabel": "STALE", "…": "same fields as above" } ]
+}
+```
+
+`summary` always covers the whole inventory. `totalMatching` counts the vehicles that match `label`; use it for paging.
 
 ---
 

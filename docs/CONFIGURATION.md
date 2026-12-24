@@ -64,6 +64,19 @@ These variables are not in `.env.example` yet.
 
 Do not raise an `LS_WEIGHT_*` value above its default: the endpoint then returns 500 ([018](../issues/018-lead-weights-not-configurable.md)).
 
+## Inventory health
+
+See [Inventory health](INVENTORY_HEALTH.md) for the points.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `IH_FRESH_DAYS` / `IH_AGING_DAYS` / `IH_STALE_DAYS` | `30` / `60` / `90` | Steps of the age signal. Keep them in ascending order |
+| `IH_HEALTHY_THRESHOLD` | `60` | Lowest score labelled HEALTHY |
+| `IH_AT_RISK_THRESHOLD` | `35` | Lowest score labelled AT_RISK |
+| `IH_DEMAND_WINDOW_DAYS` | `30` | Period in which inquiries count as recent |
+| `IH_SALES_WINDOW_DAYS` | `365` | Period of sales used for the market price |
+| `IH_MIN_COMPARABLES` | `3` | Similar vehicles needed for a market price |
+
 ## Cache lifetimes (seconds)
 
 | Variable | Default | Applies to |

@@ -1,0 +1,1131 @@
+{
+  "info": {
+    "_postman_id": "6cd1dffe-4dc4-5620-ac41-7485dfdd7e9e",
+    "name": "AI 05 - Inventory health",
+    "description": "Health of vehicles in stock: list, single vehicle, validation and API-key checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Whole inventory",
+      "item": [
+        {
+          "name": "All cars — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Consistent results', function () { json.vehicles.forEach(checkHealth); });",
+                  "pm.test('Summary adds up', function () { const s = json.summary; pm.expect(s.healthy + s.atRisk + s.stale).to.eql(s.total); });",
+                  "pm.test('Worst first', function () { const s = json.vehicles.map(function (v) { return v.healthScore; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return a - b; })); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Lowest score first. `summary` covers the whole inventory."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "Lowest score first. `summary` covers the whole inventory."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleType\": \"car\",\n  \"summary\": {\n    \"total\": 29,\n    \"healthy\": 9,\n    \"atRisk\": 9,\n    \"stale\": 11\n  },\n  \"totalMatching\": 29,\n  \"vehicles\": [\n    {\n      \"vehicleId\": 29,\n      \"vehicleType\": \"car\",\n      \"make\": \"Honda\",\n      \"model\": \"City\",\n      \"year\": 2021,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 145,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1145000.0,\n      \"marketPrice\": 1070000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.0,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 28,\n      \"vehicleType\": \"car\",\n      \"make\": \"Tata\",\n      \"model\": \"Nexon\",\n      \"year\": 2020,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 140,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1140000.0,\n      \"marketPrice\": 1065000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.0,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 27,\n      \"vehicleType\": \"car\",\n      \"make\": \"Hyundai\",\n      \"model\": \"Verna\",\n      \"year\": 2019,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 135,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1135000.0,\n      \"marketPrice\": 1060000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.1,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 26,\n      \"vehicleType\": \"car\",\n      \"make\": \"Hyundai\",\n      \"model\": \"Creta\",\n      \"year\": 2018,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 130,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1130000.0,\n      \"marketPrice\": 1055000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.1,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 24,\n      \"vehicleType\": \"car\",\n      \"make\": \"Honda\",\n      \"model\": \"City\",\n      \"year\": 2016,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 25,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 10\n      },\n      \"daysInInventory\": 120,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1120000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "All motorcycles — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Consistent results', function () { json.vehicles.forEach(checkHealth); });",
+                  "pm.test('Summary adds up', function () { const s = json.summary; pm.expect(s.healthy + s.atRisk + s.stale).to.eql(s.total); });",
+                  "pm.test('Worst first', function () { const s = json.vehicles.map(function (v) { return v.healthScore; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return a - b; })); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=motorcycle&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "motorcycle"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=motorcycle&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "motorcycle"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleType\": \"motorcycle\",\n  \"summary\": {\n    \"total\": 8,\n    \"healthy\": 1,\n    \"atRisk\": 2,\n    \"stale\": 5\n  },\n  \"totalMatching\": 8,\n  \"vehicles\": [\n    {\n      \"vehicleId\": 6,\n      \"vehicleType\": \"motorcycle\",\n      \"make\": \"Royal Enfield\",\n      \"model\": \"Classic 350\",\n      \"year\": 2019,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 10,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 10\n      },\n      \"daysInInventory\": 90,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 156000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"No recent inquiries: promote the listing or move it to another location\"\n    },\n    {\n      \"vehicleId\": 8,\n      \"vehicleType\": \"motorcycle\",\n      \"make\": \"Royal Enfield\",\n      \"model\": \"Classic 350\",\n      \"year\": 2021,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 15,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 15\n      },\n      \"daysInInventory\": 120,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 158000.0,\n      \"marketPrice\": 154000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 2.6,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"No recent inquiries: promote the listing or move it to another location\"\n    },\n    {\n      \"vehicleId\": 7,\n      \"vehicleType\": \"motorcycle\",\n      \"make\": \"Honda\",\n      \"model\": \"Activa\",\n      \"year\": 2020,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 15,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 15\n      },\n      \"daysInInventory\": 105,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 157000.0,\n      \"marketPrice\": 153000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 2.6,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"No recent inquiries: promote the listing or move it to another location\"\n    },\n    {\n      \"vehicleId\": 5,\n      \"vehicleType\": \"motorcycle\",\n      \"make\": \"Honda\",\n      \"model\": \"Activa\",\n      \"year\": 2018,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 30,\n      \"breakdown\": {\n        \"age\": 20,\n        \"demand\": 0,\n        \"price\": 10\n      },\n      \"daysInInventory\": 75,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 155000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"No recent inquiries: promote the listing or move it to another location\"\n    },\n    {\n      \"vehicleId\": 4,\n      \"vehicleType\": \"motorcycle\",\n      \"make\": \"Royal Enfield\",\n      \"model\": \"Classic 350\",\n      \"year\": 2022,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 30,\n      \"breakdown\": {\n        \"age\": 20,\n        \"demand\": 0,\n        \"price\": 10\n      },\n      \"daysInInventory\": 60,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 154000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"No recent inquiries: promote the listing or move it to another location\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Only stale cars — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Consistent results', function () { json.vehicles.forEach(checkHealth); });",
+                  "pm.test('Summary adds up', function () { const s = json.summary; pm.expect(s.healthy + s.atRisk + s.stale).to.eql(s.total); });",
+                  "pm.test('Worst first', function () { const s = json.vehicles.map(function (v) { return v.healthScore; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return a - b; })); });",
+                  "pm.test('Only STALE', function () { json.vehicles.forEach(function (v) { pm.expect(v.healthLabel).to.eql('STALE'); }); pm.expect(json.totalMatching).to.eql(json.summary.stale); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&label=STALE&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "label",
+                  "value": "STALE"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&label=STALE&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "label",
+                      "value": "STALE"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleType\": \"car\",\n  \"summary\": {\n    \"total\": 29,\n    \"healthy\": 9,\n    \"atRisk\": 9,\n    \"stale\": 11\n  },\n  \"totalMatching\": 11,\n  \"vehicles\": [\n    {\n      \"vehicleId\": 29,\n      \"vehicleType\": \"car\",\n      \"make\": \"Honda\",\n      \"model\": \"City\",\n      \"year\": 2021,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 145,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1145000.0,\n      \"marketPrice\": 1070000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.0,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 28,\n      \"vehicleType\": \"car\",\n      \"make\": \"Tata\",\n      \"model\": \"Nexon\",\n      \"year\": 2020,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 140,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1140000.0,\n      \"marketPrice\": 1065000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.0,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 27,\n      \"vehicleType\": \"car\",\n      \"make\": \"Hyundai\",\n      \"model\": \"Verna\",\n      \"year\": 2019,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 135,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1135000.0,\n      \"marketPrice\": 1060000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.1,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 26,\n      \"vehicleType\": \"car\",\n      \"make\": \"Hyundai\",\n      \"model\": \"Creta\",\n      \"year\": 2018,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 7,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 0,\n        \"price\": 7\n      },\n      \"daysInInventory\": 130,\n      \"recentInquiries\": 0,\n      \"sellingPrice\": 1130000.0,\n      \"marketPrice\": 1055000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 7.1,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Consider a price reduction of about 7% to match similar vehicles\"\n    },\n    {\n      \"vehicleId\": 24,\n      \"vehicleType\": \"car\",\n      \"make\": \"Honda\",\n      \"model\": \"City\",\n      \"year\": 2016,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 25,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 10\n      },\n      \"daysInInventory\": 120,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1120000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Second page — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Consistent results', function () { json.vehicles.forEach(checkHealth); });",
+                  "pm.test('Summary adds up', function () { const s = json.summary; pm.expect(s.healthy + s.atRisk + s.stale).to.eql(s.total); });",
+                  "pm.test('Worst first', function () { const s = json.vehicles.map(function (v) { return v.healthScore; }); pm.expect(s).to.eql(s.slice().sort(function (a, b) { return a - b; })); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit={{limit}}&offset={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                },
+                {
+                  "key": "offset",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit={{limit}}&offset={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    },
+                    {
+                      "key": "offset",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleType\": \"car\",\n  \"summary\": {\n    \"total\": 29,\n    \"healthy\": 9,\n    \"atRisk\": 9,\n    \"stale\": 11\n  },\n  \"totalMatching\": 29,\n  \"vehicles\": [\n    {\n      \"vehicleId\": 23,\n      \"vehicleType\": \"car\",\n      \"make\": \"Tata\",\n      \"model\": \"Nexon\",\n      \"year\": 2023,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 25,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 10\n      },\n      \"daysInInventory\": 115,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1115000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    },\n    {\n      \"vehicleId\": 21,\n      \"vehicleType\": \"car\",\n      \"make\": \"Hyundai\",\n      \"model\": \"Creta\",\n      \"year\": 2021,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 25,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 10\n      },\n      \"daysInInventory\": 105,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1105000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    },\n    {\n      \"vehicleId\": 20,\n      \"vehicleType\": \"car\",\n      \"make\": \"Maruti\",\n      \"model\": \"Swift\",\n      \"year\": 2020,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 25,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 10\n      },\n      \"daysInInventory\": 100,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1100000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    },\n    {\n      \"vehicleId\": 18,\n      \"vehicleType\": \"car\",\n      \"make\": \"Tata\",\n      \"model\": \"Nexon\",\n      \"year\": 2018,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 30,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 15,\n        \"price\": 15\n      },\n      \"daysInInventory\": 90,\n      \"recentInquiries\": 1,\n      \"sellingPrice\": 1090000.0,\n      \"marketPrice\": 1040000.0,\n      \"marketBasis\": \"LISTINGS\",\n      \"marketPositionDelta\": 4.8,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    },\n    {\n      \"vehicleId\": 25,\n      \"vehicleType\": \"car\",\n      \"make\": \"Maruti\",\n      \"model\": \"Swift\",\n      \"year\": 2017,\n      \"status\": \"AVAILABLE\",\n      \"healthLabel\": \"STALE\",\n      \"healthScore\": 32,\n      \"breakdown\": {\n        \"age\": 0,\n        \"demand\": 22,\n        \"price\": 10\n      },\n      \"daysInInventory\": 125,\n      \"recentInquiries\": 2,\n      \"sellingPrice\": 1125000.0,\n      \"marketPrice\": null,\n      \"marketBasis\": null,\n      \"marketPositionDelta\": null,\n      \"urgency\": \"HIGH\",\n      \"suggestedAction\": \"Clients are interested: follow up on open inquiries\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "One vehicle",
+      "item": [
+        {
+          "name": "One car — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Describes the requested vehicle', function () { pm.expect(json.vehicleId).to.eql(Number(pm.variables.get('carId'))); pm.expect(json.vehicleType).to.eql('car'); });",
+                  "pm.test('Consistent result', function () { checkHealth(json); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health/{{carId}}?type=car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health",
+                "{{carId}}"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                }
+              ]
+            },
+            "description": "Needs a vehicle that is in stock. Sold or exported vehicles return 409."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health/{{carId}}?type=car",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health",
+                    "{{carId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    }
+                  ]
+                },
+                "description": "Needs a vehicle that is in stock. Sold or exported vehicles return 409."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"make\": \"Hyundai\",\n  \"model\": \"Creta\",\n  \"year\": 2017,\n  \"status\": \"AVAILABLE\",\n  \"healthLabel\": \"HEALTHY\",\n  \"healthScore\": 85,\n  \"breakdown\": {\n    \"age\": 50,\n    \"demand\": 15,\n    \"price\": 20\n  },\n  \"daysInInventory\": 5,\n  \"recentInquiries\": 1,\n  \"sellingPrice\": 1005000.0,\n  \"marketPrice\": 1080000.0,\n  \"marketBasis\": \"LISTINGS\",\n  \"marketPositionDelta\": -6.9,\n  \"urgency\": \"LOW\",\n  \"suggestedAction\": \"No action needed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "One motorcycle — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "function checkHealth(v) {",
+                  "  pm.expect(v.healthScore).to.eql(v.breakdown.age + v.breakdown.demand + v.breakdown.price);",
+                  "  pm.expect(v.healthScore).to.be.within(0, 100);",
+                  "  pm.expect(v.healthLabel).to.be.oneOf(['HEALTHY', 'AT_RISK', 'STALE']);",
+                  "  pm.expect(v.urgency).to.be.oneOf(['LOW', 'MEDIUM', 'HIGH']);",
+                  "  pm.expect(v.daysInInventory).to.be.at.least(0);",
+                  "  pm.expect(v.suggestedAction).to.be.a('string').and.not.empty;",
+                  "  pm.expect(v.marketBasis).to.be.oneOf(['SALES', 'LISTINGS', null]);",
+                  "}",
+                  "pm.test('Describes the requested vehicle', function () { pm.expect(json.vehicleId).to.eql(Number(pm.variables.get('motorcycleId'))); pm.expect(json.vehicleType).to.eql('motorcycle'); });",
+                  "pm.test('Consistent result', function () { checkHealth(json); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health/{{motorcycleId}}?type=motorcycle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health",
+                "{{motorcycleId}}"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "motorcycle"
+                }
+              ]
+            },
+            "description": "Needs a vehicle that is in stock. Sold or exported vehicles return 409."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health/{{motorcycleId}}?type=motorcycle",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health",
+                    "{{motorcycleId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "motorcycle"
+                    }
+                  ]
+                },
+                "description": "Needs a vehicle that is in stock. Sold or exported vehicles return 409."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"vehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"make\": \"Honda\",\n  \"model\": \"Activa\",\n  \"year\": 2019,\n  \"status\": \"AVAILABLE\",\n  \"healthLabel\": \"HEALTHY\",\n  \"healthScore\": 80,\n  \"breakdown\": {\n    \"age\": 50,\n    \"demand\": 15,\n    \"price\": 15\n  },\n  \"daysInInventory\": 15,\n  \"recentInquiries\": 0,\n  \"sellingPrice\": 151000.0,\n  \"marketPrice\": 155000.0,\n  \"marketBasis\": \"LISTINGS\",\n  \"marketPositionDelta\": -2.6,\n  \"urgency\": \"LOW\",\n  \"suggestedAction\": \"No action needed\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown vehicle — 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says not found', function () { pm.expect(json.detail).to.include('not found'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health/{{unknownId}}?type=car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health",
+                "{{unknownId}}"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 404",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health/{{unknownId}}?type=car",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health",
+                    "{{unknownId}}"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Car 999999999 not found.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation",
+      "item": [
+        {
+          "name": "Missing type — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names type', function () { pm.expect(JSON.stringify(json.detail)).to.include('type'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\n        \"query\",\n        \"type\"\n      ],\n      \"msg\": \"Field required\",\n      \"input\": null\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown label — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names label', function () { pm.expect(JSON.stringify(json.detail)).to.include('label'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&label=OLD",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "label",
+                  "value": "OLD"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&label=OLD",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "label",
+                      "value": "OLD"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"literal_error\",\n      \"loc\": [\n        \"query\",\n        \"label\"\n      ],\n      \"msg\": \"Input should be 'HEALTHY', 'AT_RISK' or 'STALE'\",\n      \"input\": \"OLD\",\n      \"ctx\": {\n        \"expected\": \"'HEALTHY', 'AT_RISK' or 'STALE'\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "limit = 101 — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names limit', function () { pm.expect(JSON.stringify(json.detail)).to.include('limit'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit=101",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "101"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car&limit=101",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "101"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"less_than_equal\",\n      \"loc\": [\n        \"query\",\n        \"limit\"\n      ],\n      \"msg\": \"Input should be less than or equal to 100\",\n      \"input\": \"101\",\n      \"ctx\": {\n        \"le\": 100\n      }\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "No API key — 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says the key is missing', function () { pm.expect(json.detail).to.include('Missing API key'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Example — 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    }
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Missing API key. Include X-API-Key header.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Wrong API key — 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says the key is invalid', function () { pm.expect(json.detail).to.include('Invalid API key'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "wrong-key"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/inventory/health?type=car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "inventory",
+                "health"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Example — 403",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "wrong-key"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/inventory/health?type=car",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "inventory",
+                    "health"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    }
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Invalid API key.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

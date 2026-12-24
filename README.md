@@ -1,137 +1,152 @@
 # WheelShift AI Service
 
-Python/FastAPI microservice that provides AI-powered vehicle similarity recommendations and lead scoring for WheelShift Pro. It reads from the same MySQL database as the Spring Boot backend (read-only) and caches results in the shared Redis instance.
+> Python / FastAPI microservice that gives WheelShift Pro two features: **similar-vehicle
+> recommendations** and **lead scoring**. It reads the backend's MySQL database (read-only),
+> caches results in Redis, and is called only by the Spring Boot backend.
 
-The similarity engine uses a hybrid approach: content-based filtering (vehicle attributes) combined with collaborative filtering (client inquiry patterns), blended 60/40 in favor of content. The lead scoring engine ranks open inquiries by conversion likelihood using a six-signal weighted model.
+![System architecture](docs/images/system-architecture.png)
 
-## Architecture
+| Feature | What it does | How |
+|---|---|---|
+| Similar vehicles | Suggests alternatives to a car or motorcycle | 60 % attribute similarity + 40 % shared client interest |
+| Lead scoring | Rates an inquiry 0–100 and labels it Hot, Warm or Cold | Six weighted signals from client, inquiry, reservation and vehicle data |
 
-```
-Spring Boot Backend
-        |
-        | HTTP (port 8000)
-        v
-  FastAPI AI Service
-        |
-   -----+-----
-   |         |
- MySQL      Redis
-(read-only) (DB 1, shared with backend)
-```
+Both are rule- and statistics-based: there is no trained model and nothing to retrain. If this service is down, the backend keeps working and returns empty recommendations and scores.
 
-The AI service joins the same Docker network as the backend (`wheelshift-backend_wheelshift-network`) and communicates with MySQL and Redis using their internal Docker hostnames.
+---
 
-## Project Structure
+## Quick start
 
-```
-app/
-├── main.py                      # FastAPI app entry point
-├── config.py                    # Settings (pydantic-settings, reads from .env)
-├── api/v1/
-│   ├── similarity.py            # Similarity endpoints
-│   └── lead_scoring.py          # Lead scoring endpoints
-├── models/
-│   ├── vehicle_models.py        # SQLAlchemy models (read-only, mirrors backend schema)
-│   └── lead_models.py           # Read-only models: Client, Sale, Reservation
-├── schemas/
-│   └── responses.py             # Pydantic response schemas
-├── services/
-│   ├── feature_engineering.py   # Feature extraction and normalization
-│   ├── content_similarity.py    # Content-based cosine similarity
-│   ├── collaborative_similarity.py
-│   ├── hybrid_ranker.py         # Combines content + collaborative scores
-│   └── lead_scoring.py          # Six-signal lead scoring engine
-├── tasks/
-│   └── precompute.py            # Celery background jobs
-└── utils/
-    ├── db.py                    # SQLAlchemy session management
-    ├── cache.py                 # Redis caching helpers
-    └── logger.py                # JSON logging
+**You need:** Docker Desktop, and the WheelShift backend stack running, because it provides MySQL, Redis and the Docker network:
+
+```bash
+# in the wheelshift-backend repository
+docker-compose -f docker-compose-dev.yml up -d
 ```
 
-## Setup
-
-### Prerequisites
-
-- Docker Desktop running
-- WheelShift backend stack running (`docker-compose -f docker-compose-dev.yml up -d` in the backend directory)
-
-### 1. Create the read-only database user
+**1. Create the read-only database user**
 
 ```bash
 docker exec -it wheelshift-mysql mysql -u root -proot
 ```
 
 ```sql
-CREATE USER 'wheelshift_ai'@'%' IDENTIFIED BY 'ai_secure_pass_2026';
+CREATE USER 'wheelshift_ai'@'%' IDENTIFIED BY '<choose-a-password>';
 GRANT SELECT ON wheelshift_db.* TO 'wheelshift_ai'@'%';
-FLUSH PRIVILEGES;
 ```
 
-### 2. Configure environment
+Use letters and digits only ([issue 016](issues/016-passwords-not-url-encoded.md)).
+
+**2. Configure**
 
 ```bash
-copy .env.example .env
+cp .env.example .env        # Windows cmd: copy .env.example .env
 ```
 
-The defaults in `.env.example` match the backend's Docker setup. The only value you must set is `DB_PASSWORD`.
+Set two values in `.env`:
 
-### 3. Run
+| Variable | Value |
+|---|---|
+| `DB_PASSWORD` | The password from step 1 |
+| `API_KEY` | A shared secret. It must equal `AI_SERVICE_API_KEY` in the backend. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` |
+
+**3. Run**
 
 ```bash
 docker-compose up --build
 ```
 
-The service binds to port `8000`. API docs are available at `http://localhost:8000/docs`.
-
-## Configuration
-
-All settings are in `.env` (see `.env.example` for the full list). Key values:
-
-| Variable | Default | Description |
-|---|---|---|
-| `DB_HOST` | `localhost` | MySQL host (use `mysql` in Docker) |
-| `DB_PORT` | `3307` | MySQL port |
-| `DB_PASSWORD` | — | Password for `wheelshift_ai` user |
-| `REDIS_DB` | `1` | Redis database index (backend uses 0) |
-| `WEIGHT_PRICE` | `0.25` | Similarity feature weight |
-| `CONTENT_BASED_WEIGHT` | `0.6` | Hybrid blend ratio |
-| `CACHE_TTL_ONDEMAND` | `1800` | On-demand cache TTL in seconds |
-| `LS_HOT_THRESHOLD` | `70` | Minimum score for a Hot lead |
-| `LS_WARM_THRESHOLD` | `40` | Minimum score for a Warm lead |
-| `CACHE_TTL_LEAD_SCORE` | `900` | Lead score Redis TTL in seconds |
-
-## API Endpoints
-
-All endpoints require `X-API-Key` header authentication.
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/ai/vehicles/similar/content` | Content-based vehicle similarity |
-| `GET` | `/api/ai/vehicles/similar/collaborative` | Collaborative filtering similarity |
-| `GET` | `/api/ai/vehicles/similar/hybrid` | Hybrid similarity (recommended) |
-| `POST` | `/api/ai/leads/score` | Score a single inquiry (0–100 + Hot/Warm/Cold) |
-| `POST` | `/api/ai/leads/score/batch` | Score up to 50 inquiries in one call |
-| `GET` | `/health` | Service + dependency health check |
-
-Interactive API docs: `http://localhost:8000/docs` (development only)
-
-## Testing
+**4. Check**
 
 ```bash
-# Requires Python 3.11+ and dependencies from requirements-dev.txt
-pytest tests/ -v
+curl http://localhost:8000/health
+curl -H "X-API-Key: <your API_KEY>" "http://localhost:8000/api/ai/vehicles/similar?vehicleId=1&type=car&limit=5"
 ```
+
+| What | URL |
+|---|---|
+| API | http://localhost:8000/api/ai |
+| Swagger UI (development only) | http://localhost:8000/docs |
+| Health | http://localhost:8000/health |
+
+<details>
+<summary>Run without Docker</summary>
+
+Requires Python 3.11+. The defaults in `.env.example` already point to the ports that the backend stack publishes (MySQL 3307, Redis 6379).
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Linux / macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python run.py                   # port 8000, auto-reload
+```
+
+</details>
+
+---
+
+## API at a glance
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/ai/vehicles/similar` | Hybrid similarity (the one the backend uses) |
+| `GET` | `/api/ai/vehicles/similar/content` | Attribute similarity only |
+| `GET` | `/api/ai/vehicles/similar/collaborative` | Client-interest similarity, with fallback to content |
+| `POST` | `/api/ai/leads/score` | Score one inquiry |
+| `POST` | `/api/ai/leads/score/batch` | Score up to 50 inquiries |
+| `GET` | `/` · `/health` | Service info · dependency health (public) |
+
+Everything under `/api/ai` requires the `X-API-Key` header. See the [API reference](docs/API_REFERENCE.md) for parameters, examples and errors.
+
+---
 
 ## Documentation
 
-| Doc | Description |
-|-----|-------------|
-| [docs/LEAD_SCORING.md](docs/LEAD_SCORING.md) | Lead scoring signal weights, thresholds, and configuration |
-| [docs/BACKEND_INTEGRATION.md](docs/BACKEND_INTEGRATION.md) | Spring Boot integration guide — DTOs, WebClient, graceful degradation |
-| [docs/CONTENT_BASED.md](docs/CONTENT_BASED.md) | Content-based similarity implementation |
-| [docs/COLLABORATIVE_FILTERING.md](docs/COLLABORATIVE_FILTERING.md) | Collaborative filtering implementation |
-| [docs/HYBRID_RANKING.md](docs/HYBRID_RANKING.md) | Hybrid ranking blending strategy |
+| Document | Read it to |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Understand the components, request flow, data and caching |
+| [API reference](docs/API_REFERENCE.md) | Call the service |
+| [Configuration](docs/CONFIGURATION.md) | Find an environment variable and its effect |
+| [Backend integration](docs/BACKEND_INTEGRATION.md) | Connect it to the Spring Boot backend, or debug the connection |
+| [Hybrid ranking](docs/HYBRID_RANKING.md) · [Content-based](docs/CONTENT_BASED.md) · [Collaborative](docs/COLLABORATIVE_FILTERING.md) | See how recommendations are ranked |
+| [Lead scoring](docs/LEAD_SCORING.md) | See how a score is built |
+| [Postman](postman/README.md) | Test the API by hand or with Newman |
+| [Known issues](issues/README.md) | See open bugs and suggested fixes |
+
+> **Before deploying,** read the [known issues](issues/README.md). Eleven are rated high, including two that return 500 for ordinary data (001, 002) and one that stops a Dockerised backend from reaching this service (011).
+
+---
+
+## Project structure
+
+```
+app/
+├── main.py            FastAPI app, public routes, router registration
+├── config.py          Settings, loaded from environment variables / .env
+├── security.py        X-API-Key check
+├── api/v1/            HTTP endpoints: similarity.py, lead_scoring.py
+├── services/          Engines: feature_engineering, content_similarity,
+│                      collaborative_similarity, hybrid_ranker, lead_scoring
+├── models/            Read-only SQLAlchemy models of the backend's tables
+├── schemas/           Response schemas
+└── utils/             Database session, Redis cache, JSON logging
+docs/                  Documentation and diagrams (sources in docs/images/src)
+issues/                Known issues, one file each
+postman/               Collections and environments
+tests/                 Unit tests
+```
+
+## Tests
+
+```bash
+pytest tests/ -v
+```
+
+The 56 unit tests cover the lead-scoring signals and feature normalisation and need no database. The [Postman collections](postman/README.md) check the HTTP API against a running service.
+
+## Tech stack
+
+Python 3.11 · FastAPI · Pydantic 2 · SQLAlchemy 2 + PyMySQL · Redis · scikit-learn · Docker
 
 ## License
 

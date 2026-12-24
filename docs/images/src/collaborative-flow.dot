@@ -1,0 +1,18 @@
+digraph "collaborative-flow" {
+  graph [label="Collaborative filtering", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  in   [label="vehicleId · type · limit", shape=oval, fillcolor="#e0e7ff"];
+  en   [label="ENABLE_COLLABORATIVE_FILTERING?", shape=diamond, fillcolor="#fef3c7", margin="0.02,0.05"];
+  thr  [label="≥ 50 inquiries and ≥ 10 clients\nfor this vehicle type?", shape=diamond, fillcolor="#fef3c7", margin="0.02,0.05"];
+  cl   [label="1 · Clients who inquired about the source vehicle\nSELECT DISTINCT client_id", fillcolor="#dbeafe"];
+  co   [label="2 · Other vehicles those clients inquired about\nCOUNT(DISTINCT client_id) = co_views", fillcolor="#dbeafe"];
+  sc   [label="3 · Score each candidate\nco_views ÷ (source clients + candidate inquiries − co_views)", fillcolor="#dcfce7"];
+  res  [label="4 · Best limit × 2 → drop SOLD → keep limit", fillcolor="#dcfce7"];
+  out  [label="method = collaborative\ncached for 24 h", shape=note, fillcolor="#dcfce7"];
+  fb   [label="Empty result\nthe endpoint falls back to content-based\n(method = content)", shape=note, fillcolor="#fff7ed", color="#c2410c"];
+  in -> en; en -> thr [label="  true"]; en -> fb [label="  false"];
+  thr -> cl [label="  yes"]; thr -> fb [label="  no (cold start)"];
+  cl -> co; cl -> fb [label="  no clients", style=dashed]; co -> sc [label="  co-inquired vehicles"]; co -> fb [label="  none", style=dashed];
+  sc -> res -> out;
+}

@@ -1,0 +1,18 @@
+digraph "backend-integration" {
+  graph [label="Backend integration — the AI service is optional at runtime", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  fe   [label="Frontend", shape=oval, fillcolor="#e0e7ff"];
+  subgraph cluster_b { label="WheelShift Pro backend  (Spring Boot)"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#334155"; bgcolor="#f8fafc";
+    ctrl [label="GET /api/v1/recommendations/{cars|motorcycles}/{id}/similar\nGET /api/v1/lead-scoring/inquiries/{id}\nPOST /api/v1/lead-scoring/inquiries/batch", fillcolor="#dbeafe"];
+    svc  [label="RecommendationService / LeadScoringService\npermission and data-scope checks", fillcolor="#dcfce7"];
+    en   [label="ai.service.enabled?", shape=diamond, fillcolor="#fef3c7", margin="0.05,0.05"];
+    cli  [label="AIServiceClient (WebClient)\nX-API-Key · 3 s timeout (5 s batch)", fillcolor="#fef3c7"];
+    enr  [label="Enrich ids with names, images, prices\ndrop vehicles outside the caller's scope", fillcolor="#dcfce7"]; }
+  ai   [label="WheelShift AI\nGET /api/ai/vehicles/similar\nPOST /api/ai/leads/score[/batch]", fillcolor="#fae8ff"];
+  ok   [label="200  similaritiesAvailable / aiAvailable = true", shape=note, fillcolor="#dcfce7"];
+  fb   [label="200  similaritiesAvailable / aiAvailable = false\nempty result, never an error", shape=note, fillcolor="#fff7ed", color="#c2410c"];
+  fe -> ctrl -> svc -> en; en -> cli [label="  yes"]; en -> fb [label="  no"];
+  cli -> ai [label="  HTTP"]; ai -> enr [label="  2xx"]; enr -> ok;
+  cli -> fb [label="  timeout · 4xx · 5xx · refused", style=dashed];
+}

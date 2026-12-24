@@ -1,0 +1,1471 @@
+{
+  "info": {
+    "_postman_id": "557122ea-42be-5ff3-a7eb-549c9dcd3ea7",
+    "name": "AI 02 - Similar vehicles",
+    "description": "Hybrid, content-based and collaborative similarity, plus validation and API-key checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Hybrid",
+      "item": [
+        {
+          "name": "Hybrid — car — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('carId'))); pm.expect(json.vehicleType).to.eql('car'); });",
+                  "pm.test('Method is one of hybrid, content, collaborative', function () { pm.expect(json.method).to.be.oneOf([\"hybrid\", \"content\", \"collaborative\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "The endpoint the backend calls. `method` tells which engines contributed."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "The endpoint the backend calls. `method` tells which engines contributed."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.8654,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.8467,\n      \"reason\": \"same brand, nearby price, same suv type, petrol fuel + 2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.7276,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.7185,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel + 1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.5924,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    }\n  ],\n  \"method\": \"hybrid\",\n  \"cached\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hybrid — motorcycle — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('motorcycleId'))); pm.expect(json.vehicleType).to.eql('motorcycle'); });",
+                  "pm.test('Method is one of hybrid, content, collaborative', function () { pm.expect(json.method).to.be.oneOf([\"hybrid\", \"content\", \"collaborative\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{motorcycleId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "motorcycle"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "The endpoint the backend calls. `method` tells which engines contributed."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{motorcycleId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "motorcycle"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "The endpoint the backend calls. `method` tells which engines contributed."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Content-based",
+      "item": [
+        {
+          "name": "Content-based — car — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('carId'))); pm.expect(json.vehicleType).to.eql('car'); });",
+                  "pm.test('Method is one of content', function () { pm.expect(json.method).to.be.oneOf([\"content\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Vehicle attributes only."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{carId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar",
+                    "content"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "Vehicle attributes only."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.9978334934114886,\n      \"reason\": \"same brand, similar price, same suv type, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.9904671052717627,\n      \"reason\": \"same brand, similar price, same suv type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.9873603252755268,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2020,\n        \"price\": 1020000.0\n      }\n    },\n    {\n      \"vehicleId\": 9,\n      \"score\": 0.9812371072222287,\n      \"reason\": \"similar price, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"City\",\n        \"year\": 2017,\n        \"price\": 1045000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.9752830281790008,\n      \"reason\": \"same brand, nearby price, same suv type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Content-based — motorcycle — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('motorcycleId'))); pm.expect(json.vehicleType).to.eql('motorcycle'); });",
+                  "pm.test('Method is one of content', function () { pm.expect(json.method).to.be.oneOf([\"content\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{motorcycleId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "motorcycle"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Vehicle attributes only."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar/content?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar",
+                    "content"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{motorcycleId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "motorcycle"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "Vehicle attributes only."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Collaborative",
+      "item": [
+        {
+          "name": "Collaborative — car — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('carId'))); pm.expect(json.vehicleType).to.eql('car'); });",
+                  "pm.test('Method is one of collaborative, content', function () { pm.expect(json.method).to.be.oneOf([\"collaborative\", \"content\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/collaborative?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "collaborative"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Client inquiry history. `method = content` means it fell back because there was not enough data."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar/collaborative?vehicleId={{carId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar",
+                    "collaborative"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "Client inquiry history. `method = content` means it fell back because there was not enough data."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"car\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 6,\n      \"score\": 0.6667,\n      \"reason\": \"2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2022,\n        \"price\": 1030000.0\n      }\n    },\n    {\n      \"vehicleId\": 21,\n      \"score\": 0.6667,\n      \"reason\": \"2 co-inquiries by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2021,\n        \"price\": 1105000.0\n      }\n    },\n    {\n      \"vehicleId\": 11,\n      \"score\": 0.3333,\n      \"reason\": \"1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2019,\n        \"price\": 1055000.0\n      }\n    },\n    {\n      \"vehicleId\": 16,\n      \"score\": 0.3333,\n      \"reason\": \"1 co-inquiry by similar clients\",\n      \"details\": {\n        \"make\": \"Hyundai\",\n        \"model\": \"Creta\",\n        \"year\": 2016,\n        \"price\": 1080000.0\n      }\n    }\n  ],\n  \"method\": \"collaborative\",\n  \"cached\": false\n}"
+            }
+          ]
+        },
+        {
+          "name": "Collaborative — motorcycle — 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Echoes the source vehicle', function () { pm.expect(json.sourceVehicleId).to.eql(Number(pm.variables.get('motorcycleId'))); pm.expect(json.vehicleType).to.eql('motorcycle'); });",
+                  "pm.test('Method is one of collaborative, content', function () { pm.expect(json.method).to.be.oneOf([\"collaborative\", \"content\"]); });",
+                  "pm.test('Suggestion contract', function () {",
+                  "  json.suggestions.forEach(function (s) {",
+                  "    pm.expect(s.vehicleId).to.be.a('number').and.not.eql(json.sourceVehicleId);",
+                  "    pm.expect(s.score).to.be.within(0, 1);",
+                  "    pm.expect(s.reason).to.be.a('string').and.not.empty;",
+                  "    pm.expect(s.details).to.include.keys('make', 'model', 'year', 'price');",
+                  "  });",
+                  "});",
+                  "pm.test('Sorted by score, highest first', function () {",
+                  "  const s = json.suggestions.map(function (x) { return x.score; });",
+                  "  pm.expect(s).to.eql(s.slice().sort(function (a, b) { return b - a; }));",
+                  "});",
+                  "// A cached entry may have been computed with another limit (issues/004), so only fresh results are checked.",
+                  "if (!json.cached && pm.request.url.query.has('limit')) {",
+                  "  pm.test('At most `limit` suggestions', function () { pm.expect(json.suggestions.length).to.be.at.most(Number(pm.request.url.query.get('limit').replace('{{limit}}', pm.variables.get('limit')))); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar/collaborative?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar",
+                "collaborative"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{motorcycleId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "motorcycle"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "Client inquiry history. `method = content` means it fell back because there was not enough data."
+          },
+          "response": [
+            {
+              "name": "Example — 200",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar/collaborative?vehicleId={{motorcycleId}}&type=motorcycle&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar",
+                    "collaborative"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{motorcycleId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "motorcycle"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "Client inquiry history. `method = content` means it fell back because there was not enough data."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"sourceVehicleId\": 1,\n  \"vehicleType\": \"motorcycle\",\n  \"suggestions\": [\n    {\n      \"vehicleId\": 5,\n      \"score\": 0.9997833213258096,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2018,\n        \"price\": 155000.0\n      }\n    },\n    {\n      \"vehicleId\": 3,\n      \"score\": 0.9996631168504571,\n      \"reason\": \"same brand, similar price, same scooter type, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2021,\n        \"price\": 153000.0\n      }\n    },\n    {\n      \"vehicleId\": 7,\n      \"score\": 0.9996331954542854,\n      \"reason\": \"same brand, similar price, same scooter type, same model year, petrol fuel\",\n      \"details\": {\n        \"make\": \"Honda\",\n        \"model\": \"Activa\",\n        \"year\": 2020,\n        \"price\": 157000.0\n      }\n    },\n    {\n      \"vehicleId\": 4,\n      \"score\": 0.636267606168214,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2022,\n        \"price\": 154000.0\n      }\n    },\n    {\n      \"vehicleId\": 8,\n      \"score\": 0.6349177795654932,\n      \"reason\": \"similar price, recent model, petrol fuel\",\n      \"details\": {\n        \"make\": \"Royal Enfield\",\n        \"model\": \"Classic 350\",\n        \"year\": 2021,\n        \"price\": 158000.0\n      }\n    }\n  ],\n  \"method\": \"content\",\n  \"cached\": true\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Validation",
+      "item": [
+        {
+          "name": "Missing vehicleId — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names vehicleId', function () { pm.expect(JSON.stringify(json.detail)).to.include('vehicleId'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?type=car",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "car"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?type=car",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "type",
+                      "value": "car"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\n        \"query\",\n        \"vehicleId\"\n      ],\n      \"msg\": \"Field required\",\n      \"input\": null\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Missing type — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names type', function () { pm.expect(JSON.stringify(json.detail)).to.include('type'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"missing\",\n      \"loc\": [\n        \"query\",\n        \"type\"\n      ],\n      \"msg\": \"Field required\",\n      \"input\": null\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown type — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names type', function () { pm.expect(JSON.stringify(json.detail)).to.include('type'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=truck&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "truck"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=truck&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "truck"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"literal_error\",\n      \"loc\": [\n        \"query\",\n        \"type\"\n      ],\n      \"msg\": \"Input should be 'car' or 'motorcycle'\",\n      \"input\": \"truck\",\n      \"ctx\": {\n        \"expected\": \"'car' or 'motorcycle'\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Non-numeric vehicleId — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names vehicleId', function () { pm.expect(JSON.stringify(json.detail)).to.include('vehicleId'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId=abc&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "abc"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId=abc&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "abc"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"int_parsing\",\n      \"loc\": [\n        \"query\",\n        \"vehicleId\"\n      ],\n      \"msg\": \"Input should be a valid integer, unable to parse string as an integer\",\n      \"input\": \"abc\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "limit = 0 — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names limit', function () { pm.expect(JSON.stringify(json.detail)).to.include('limit'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "0"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"greater_than_equal\",\n      \"loc\": [\n        \"query\",\n        \"limit\"\n      ],\n      \"msg\": \"Input should be greater than or equal to 1\",\n      \"input\": \"0\",\n      \"ctx\": {\n        \"ge\": 1\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "limit = 51 — 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 422', function () { pm.response.to.have.status(422); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Validation error names limit', function () { pm.expect(JSON.stringify(json.detail)).to.include('limit'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "51"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "Example — 422",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit=51",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "51"
+                    }
+                  ]
+                },
+                "description": ""
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"less_than_equal\",\n      \"loc\": [\n        \"query\",\n        \"limit\"\n      ],\n      \"msg\": \"Input should be less than or equal to 50\",\n      \"input\": \"51\",\n      \"ctx\": {\n        \"le\": 50\n      }\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "No API key — 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says the key is missing', function () { pm.expect(json.detail).to.include('Missing API key'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Example — 401",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Missing API key. Include X-API-Key header.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Wrong API key — 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Says the key is invalid', function () { pm.expect(json.detail).to.include('Invalid API key'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "wrong-key"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ai",
+                "vehicles",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "vehicleId",
+                  "value": "{{carId}}"
+                },
+                {
+                  "key": "type",
+                  "value": "car"
+                },
+                {
+                  "key": "limit",
+                  "value": "{{limit}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "Example — 403",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-API-Key",
+                    "value": "wrong-key"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/ai/vehicles/similar?vehicleId={{carId}}&type=car&limit={{limit}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "ai",
+                    "vehicles",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "vehicleId",
+                      "value": "{{carId}}"
+                    },
+                    {
+                      "key": "type",
+                      "value": "car"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "{{limit}}"
+                    }
+                  ]
+                },
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Invalid API key.\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

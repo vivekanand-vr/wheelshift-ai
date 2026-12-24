@@ -1,0 +1,13 @@
+digraph "collaborative-example" {
+  graph [label="Worked example — clients of vehicle A and what else they asked about", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true, rankdir=LR, ranksep=1.5, nodesep=0.3];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  edge [arrowhead=none];
+  subgraph cluster_c { label="Clients"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#dbeafe"];
+    c1 [label="Client 1"]; c2 [label="Client 2"]; c4 [label="Client 4"]; c5 [label="Client 5"]; c3 [label="Client 3\n(never asked about A)", fillcolor="#f1f5f9"]; }
+  a [label="Vehicle A\nsource · 4 clients", fillcolor="#e0e7ff"];
+  subgraph cluster_v { label="Candidates"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc"; node [fillcolor="#dcfce7"];
+    C [label="C    2 ÷ (4 + 2 − 2) = 0.50"]; B [label="B    2 ÷ (4 + 3 − 2) = 0.40"]; E [label="E    1 ÷ (4 + 1 − 1) = 0.25"]; D [label="D    1 ÷ (4 + 2 − 1) = 0.20"]; }
+  a -> c1; a -> c2; a -> c4; a -> c5; a -> c3 [style=invis];
+  c1 -> C; c1 -> E; c2 -> C; c2 -> B; c5 -> B; c4 -> D; c3 -> B [style=dashed]; c3 -> D [style=dashed];
+}

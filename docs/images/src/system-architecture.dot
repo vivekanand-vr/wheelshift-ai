@@ -1,0 +1,38 @@
+digraph "system-architecture" {
+  graph [label="WheelShift AI — system architecture", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  ui  [label="WheelShift web frontend\nvehicle detail · lead list", fillcolor="#e0e7ff"];
+  be  [label="WheelShift Pro backend  (Spring Boot)\nAIServiceClient · 3 s timeout (5 s batch)\ngraceful fallback", fillcolor="#e0e7ff"];
+
+  subgraph cluster_app {
+    label="WheelShift AI service  (FastAPI · Python 3.11 · port 8000)"; labeljust=l; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#334155"; bgcolor="#f8fafc";
+    pub  [label="Public routes\nGET /  ·  GET /health", fillcolor="#f1f5f9"];
+    auth [label="API-key guard\nverify_api_key  (X-API-Key)", fillcolor="#dbeafe"];
+    rs   [label="Similarity router\nGET /api/ai/vehicles/similar\n…/content  ·  …/collaborative", fillcolor="#dbeafe"];
+    rl   [label="Lead scoring router\nPOST /api/ai/leads/score\nPOST /api/ai/leads/score/batch", fillcolor="#dbeafe"];
+    hy   [label="HybridRanker\n0.6 content + 0.4 collaborative", fillcolor="#dcfce7"];
+    co   [label="ContentSimilarityService\nweighted vector · cosine", fillcolor="#dcfce7"];
+    cf   [label="CollaborativeSimilarityService\nco-inquiry · Jaccard-like", fillcolor="#dcfce7"];
+    ls   [label="LeadScoringService\nsix signals · 0–100", fillcolor="#dcfce7"];
+    fe   [label="FeatureEngineer\nextract · normalise", fillcolor="#dcfce7"];
+    orm  [label="SQLAlchemy models\n(read-only)", fillcolor="#fef3c7"];
+    cs   [label="CacheService\nJSON · per-type TTL", fillcolor="#fef3c7"];
+  }
+  mysql [label="MySQL 8\nwheelshift_db  (SELECT only)\nschema owned by the backend", shape=cylinder, fillcolor="#e2e8f0"];
+  redis [label="Redis 7 — DB 1\nsimilarity · features\nlead scores", shape=cylinder, fillcolor="#fee2e2"];
+
+  ui -> be [label="  HTTPS JSON + JWT"];
+  be -> auth [label="  HTTP + X-API-Key"];
+  be -> pub [style=invis];
+  auth -> rs; auth -> rl;
+  rs -> hy; rs -> co; rs -> cf;
+  hy -> co; hy -> cf;
+  co -> fe;
+  rl -> ls;
+  fe -> orm; cf -> orm; ls -> orm;
+  fe -> cs;
+  rs -> cs [style=dashed, color="#2563eb"];
+  rl -> cs [style=dashed, color="#2563eb"];
+  orm -> mysql; cs -> redis;
+}

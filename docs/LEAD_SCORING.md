@@ -1,139 +1,93 @@
-# Lead Scoring
+# Lead scoring
 
-Ranks open inquiries by conversion likelihood so sales staff can prioritise the hottest leads.
+Rates how likely an inquiry is to become a sale, so that sales staff can start with the best leads. The score is the sum of six signals, from 0 to 100.
 
----
+**Source:** `app/services/lead_scoring.py`
 
-## Scoring Model
+![Lead scoring model](images/lead-scoring-model.png)
 
-A **weighted sum** of six signals produces an integer score in `[0, 100]`.
+| Label | Score | Setting |
+|---|---|---|
+| **Hot** | 70 and above | `LS_HOT_THRESHOLD` |
+| **Warm** | 40–69 | `LS_WARM_THRESHOLD` |
+| **Cold** | below 40 | |
 
-| # | Signal | Max pts | Source columns |
-|---|--------|---------|----------------|
-| 1 | Prior purchase history | 30 | `clients.total_purchases` |
-| 2 | Inquiry type intent | 20 | `inquiries.inquiry_type` |
-| 3 | Reservation status | 15 | `reservations.status` |
-| 4 | Recent inquiry frequency | 15 | `inquiries.created_at` (90-day window) |
-| 5 | Staff response engagement | 10 | `inquiries.status`, `inquiries.response_date` |
-| 6 | Vehicle price band | 10 | `cars.selling_price` / `motorcycles.selling_price` |
+## Signals
 
-### Priority labels
+**1 · Purchase history (max 30).** Vehicles the client has already bought, from `clients.total_purchases`.
 
-| Label | Range |
-|-------|-------|
-| **Hot** | ≥ 70 |
-| **Warm** | 40 – 69 |
-| **Cold** | < 40 |
+| Purchases | 0 | 1 | 2 | 3 or more |
+|---|---|---|---|---|
+| Points | 0 | 15 | 22 | 30 |
 
----
+**2 · Inquiry type (max 20).** How close the request is to buying. Case does not matter, but the text must match exactly.
 
-## Signal Details
-
-### 1 — Purchase History (30 pts)
-
-| `total_purchases` | Points |
-|-------------------|--------|
-| 0 | 0 |
-| 1 | 15 |
-| 2 | 22 |
-| ≥ 3 | 30 |
-
-### 2 — Inquiry Type (20 pts)
-
-| `inquiry_type` | Points |
-|---------------|--------|
+| Type | Points |
+|---|---|
 | `TEST_DRIVE` | 20 |
-| `PURCHASE_INQUIRY` | 18 |
-| `PRICE_NEGOTIATION` | 18 |
+| `PURCHASE_INQUIRY`, `PRICE_NEGOTIATION` | 18 |
 | `FINANCING` | 15 |
 | `VISIT` | 12 |
 | `GENERAL_INFO` | 5 |
-| anything else / null | 3 |
+| Anything else, or empty | 3 |
 
-### 3 — Reservation Status (15 pts)
+The backend stores this field as free text, and many values in use are not in this list ([005](../issues/005-inquiry-type-vocabulary-mismatch.md)).
 
-Checks all reservations ever linked to the client and takes the highest-point status.
+**3 · Reservation status (max 15).** The best status among *all* reservations the client ever made, for any vehicle.
 
-| Best status found | Points |
-|-------------------|--------|
-| `ACTIVE` / `CONFIRMED` | 15 |
+| Status | Points |
+|---|---|
+| `CONFIRMED` (also `ACTIVE`, which the backend does not use) | 15 |
 | `PENDING` | 10 |
-| `EXPIRED` / `CANCELLED` | 6 |
-| none | 0 |
+| `EXPIRED`, `CANCELLED` | 6 |
+| No reservation, or `FULFILLED` ([006](../issues/006-fulfilled-reservations-score-zero.md)) | 0 |
 
-### 4 — Inquiry Frequency (15 pts)
+**4 · Inquiry frequency (max 15).** The client's inquiries in the last 90 days (`LS_FREQUENCY_WINDOW_DAYS`).
 
-Count of the client's inquiries in the last 90 days (window configurable via `LS_FREQUENCY_WINDOW_DAYS`).
+| Inquiries | 0–1 | 2 | 3–4 | 5 or more |
+|---|---|---|---|---|
+| Points | 3 | 6 | 10 | 15 |
 
-| Count | Points |
-|-------|--------|
-| ≥ 5 | 15 |
-| 3 – 4 | 10 |
-| 2 | 6 |
-| ≤ 1 | 3 |
-
-### 5 — Response Engagement (10 pts, additive)
+**5 · Response engagement (max 10).** Two parts are added:
 
 | Condition | Points |
-|-----------|--------|
-| `status` is `RESPONDED` or `IN_PROGRESS` | +5 |
-| Response latency < 2 h | +5 |
-| Response latency 2 – 24 h | +3 |
-| No response / > 24 h | +0 |
+|---|---|
+| Status is `IN_PROGRESS` or `RESPONDED` | 5 |
+| Staff responded in under 2 hours / under 24 hours | 5 / 3 |
 
-### 6 — Vehicle Price Band (10 pts)
+**6 · Vehicle price band (max 10).** Selling price of the vehicle in the inquiry.
 
-Based on the `selling_price` (INR) of the car or motorcycle on the inquiry.
+| Price (₹) | Points |
+|---|---|
+| Above 15,00,000 | 10 |
+| 8,00,000 – 15,00,000 | 7 |
+| 4,00,000 – 7,99,999 | 5 |
+| Below 4,00,000 | 3 |
+| No vehicle, or no price | 2 |
 
-| Price | Points |
-|-------|--------|
-| > ₹15,00,000 | 10 |
-| ₹8,00,000 – ₹15,00,000 | 7 |
-| ₹4,00,000 – ₹8,00,000 | 5 |
-| < ₹4,00,000 | 3 |
-| No vehicle / price unknown | 2 |
+## Example
 
----
+A client with one earlier purchase and a pending reservation asks for a test drive of a ₹10.8 lakh car. It is their 4th inquiry in 90 days, and staff replied within an hour:
 
-## Caching
+| Signal | Points |
+|---|---|
+| Purchase history: 1 purchase | 15 |
+| Inquiry type: `TEST_DRIVE` | 20 |
+| Reservation: `PENDING` | 10 |
+| Frequency: 4 inquiries | 10 |
+| Response: `RESPONDED`, under 2 hours | 10 |
+| Price band: ₹8–15 lakh | 7 |
+| **Total** | **72 — Hot** |
 
-Results are cached in Redis DB 1 with a **15-minute TTL**.
+## Request flow
 
-```
-Key:  lead_score:inquiry:{id}:v1
-TTL:  900 s (configurable via CACHE_TTL_LEAD_SCORE)
-```
+![Single and batch requests](images/lead-scoring-flow.png)
 
-The short TTL keeps scores fresh as inquiry status changes. No active invalidation is required for MVP.
+Scores are cached for 15 minutes (`CACHE_TTL_LEAD_SCORE`), so a status change can take that long to show. `scoredAt` tells when the score was calculated.
 
----
+## Good to know
 
-## Configuration
-
-All signal weights and thresholds are tunable via environment variables (defaults in `.env.example`).
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `LS_WEIGHT_PURCHASE_HISTORY` | 30 | Max pts for signal 1 |
-| `LS_WEIGHT_INQUIRY_TYPE` | 20 | Max pts for signal 2 |
-| `LS_WEIGHT_RESERVATION` | 15 | Max pts for signal 3 |
-| `LS_WEIGHT_INQUIRY_FREQUENCY` | 15 | Max pts for signal 4 |
-| `LS_WEIGHT_RESPONSE_ENGAGE` | 10 | Max pts for signal 5 |
-| `LS_WEIGHT_PRICE_BAND` | 10 | Max pts for signal 6 |
-| `LS_HOT_THRESHOLD` | 70 | Minimum score for Hot |
-| `LS_WARM_THRESHOLD` | 40 | Minimum score for Warm |
-| `LS_FREQUENCY_WINDOW_DAYS` | 90 | Lookback window for signal 4 |
-| `CACHE_TTL_LEAD_SCORE` | 900 | Redis TTL in seconds |
-
----
-
-## Source files
-
-| File | Role |
-|------|------|
-| `app/models/lead_models.py` | Read-only SQLAlchemy models: `Client`, `Sale`, `Reservation` |
-| `app/services/lead_scoring.py` | `LeadScoringService` — all six signal methods + batch loader |
-| `app/api/v1/lead_scoring.py` | FastAPI router: `POST /api/ai/leads/score` and `/batch` |
-| `app/schemas/responses.py` | `LeadScoreSchema`, `SignalBreakdownSchema`, `LeadScoreBatchResponseSchema` |
-| `app/utils/cache.py` | `get/set/invalidate_lead_score` helpers |
-| `tests/test_lead_scoring.py` | 50 unit tests (all signals + label boundaries + batch edge cases) |
+- The lowest possible score is 8, not 0, because three signals have a minimum above zero.
+- The points are set by judgement, not learned from past sales. Comparing scores with real conversions would be the natural next step.
+- `CLOSED` inquiries can be scored too; they only lose the 5 status points.
+- The weights are only partly configurable ([018](../issues/018-lead-weights-not-configurable.md)).

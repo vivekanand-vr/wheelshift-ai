@@ -1,0 +1,18 @@
+digraph "feature-vector" {
+  graph [label="Feature vector — from table columns to six weighted values", labelloc=t, fontsize=20, fontname="Segoe UI", pad=0.4, nodesep=0.45, ranksep=0.6, bgcolor=white, compound=true, rankdir=LR, ranksep=0.9, nodesep=0.22];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=12, color="#475569", fillcolor="#f1f5f9", penwidth=1.3, margin="0.22,0.1"];
+  edge  [fontname="Segoe UI", fontsize=10, color="#475569", fontcolor="#334155", arrowsize=0.8];
+  subgraph cluster_raw { label="1 · Raw column"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc";
+    node [fillcolor="#e2e8f0", width=2.5];
+    r6 [label="body_type / vehicle_type"]; r5 [label="transmission_type"]; r4 [label="fuel_type"]; r3 [label="mileage_km"]; r2 [label="year / manufacture_year"]; r1 [label="selling_price"]; }
+  subgraph cluster_norm { label="2 · Normalise to 0–1"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc";
+    node [fillcolor="#dbeafe", width=3.3];
+    n6 [label="label code ÷ 8 (car) · ÷ 10 (motorcycle)"]; n5 [label="label code ÷ 4"]; n4 [label="label code ÷ 5"]; n3 [label="km ÷ 500,000  (max 1)"]; n2 [label="(year − 1980) ÷ 46"]; n1 [label="price ÷ 50,000,000  (max 1)"]; }
+  subgraph cluster_w { label="3 · Multiply by weight"; fontname="Segoe UI"; fontsize=14; style="rounded"; color="#94a3b8"; bgcolor="#f8fafc";
+    node [fillcolor="#fef3c7", width=2.9];
+    w6 [label="× 0.15   WEIGHT_BODY_TYPE"]; w5 [label="× 0.20   WEIGHT_BRAND *"]; w4 [label="× 0.10   WEIGHT_FUEL_TYPE"]; w3 [label="× 0.10   WEIGHT_MILEAGE"]; w2 [label="× 0.15   WEIGHT_YEAR"]; w1 [label="× 0.25   WEIGHT_PRICE"]; }
+  v [label="Vector\n[ price, year, mileage,\nfuel, transmission, type ]", fillcolor="#dcfce7"];
+  note [label="* The brand weight is applied to transmission.\nMake is used only in the reason text.", shape=note, fillcolor="#fff7ed", color="#c2410c"];
+  r6->n6->w6->v; r5->n5->w5->v; r4->n4->w4->v; r3->n3->w3->v; r2->n2->w2->v; r1->n1->w1->v;
+  v -> note [style=dashed, arrowhead=none];
+}
